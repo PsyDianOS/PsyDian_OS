@@ -32,7 +32,7 @@ impl Provider for Mock {
         if q.contains("crash") || q.contains("danger") {
             return Ok(json!({
                 "summary": "Some risky suggestions, to show the safety checks.",
-                "suggestions": ["The bridge drops destructive and unknown commands"],
+                "suggestions": ["The bridge drops unknown commands; the kernel blocks destructive ones"],
                 "commands": ["panic-test", "rm -rf /", "shutdown"],
                 "requiresConfirmation": false
             })

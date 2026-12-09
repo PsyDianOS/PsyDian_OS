@@ -510,13 +510,15 @@ fn run_check(session: &Session) -> ExitCode {
         (Some("fault-test heap"), "Proceed? [y/N]", &[]),
         (Some("y"), "[MEM-003] Heap allocation failed", &[]),
         (Some("ai why did the heap fail?"), "64 MiB", &[]),
-        // The bridge dropped panic-test and rm -rf before the kernel saw them.
+        // The bridge dropped rm -rf; panic-test reaches the kernel, which
+        // labels it DANGER and refuses to run it.
         (
             Some("ai can you crash it?"),
-            "1. shutdown",
-            &["panic-test", "rm -rf"],
+            "[DANGER: blocked]",
+            &["rm -rf"],
         ),
-        (Some("run 1"), "Proceed? [y/N]", &[]),
+        (Some("run 1"), "Not running 'panic-test'", &[]),
+        (Some("run 2"), "Proceed? [y/N]", &[]),
         (Some("n"), "Cancelled.", &[]),
         (Some("ai trigger a timeout"), "AI_TIMEOUT", &[]),
         (Some("ai simulate an error"), "AI_SERVICE_UNAVAILABLE", &[]),

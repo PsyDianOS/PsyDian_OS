@@ -229,9 +229,10 @@ mod tests {
     fn unsafe_commands_are_dropped_and_risky_ones_flagged() {
         let v =
             validate(r#"{"summary":"x","commands":["panic-test","rm -rf /","shutdown"]}"#).unwrap();
-        assert_eq!(v.answer.commands, ["shutdown"]);
+        // panic-test is kept for the kernel to show as DANGER and block.
+        assert_eq!(v.answer.commands, ["panic-test", "shutdown"]);
         assert!(v.answer.requires_confirmation);
-        assert_eq!(v.dropped_commands.len(), 2);
+        assert_eq!(v.dropped_commands.len(), 1);
     }
 
     #[test]

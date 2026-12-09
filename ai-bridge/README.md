@@ -82,7 +82,7 @@ Without an API key the bridge still starts. Every question then gets an `AI_NOT_
 
    A `refusal` stop reason becomes `AI_REFUSED`. Every provider gets one quick retry when the service is overloaded or unreachable (for example Gemini's 503 "high demand" during short spikes), as long as less than a third of `AI_TIMEOUT` has passed.
 5. **validation**: the answer must be a JSON object with a non-empty `summary`. Text is converted to plain printable ASCII and cut to the kernel's limits (summary 480, at most 4 suggestions of 160, 3 commands of 80). The frame must fit the kernel's 2048-byte buffer.
-6. **safety**: suggested commands must be one PsyDian command line. Unknown commands (`rm -rf /`), shell syntax (`;`, `|`, `$`…) and destructive commands (`panic-test`, `fault-test`) are dropped. Sensitive or privileged ones (`ai`, `shutdown`) set `requiresConfirmation`. The kernel checks every suggestion again before `run <n>`, so the AI never gets execution authority.
+6. **safety**: suggested commands must be one PsyDian command line. Unknown commands (`rm -rf /`), shell syntax (`;`, `|`, `$`…) and made-up `fault-test` scenarios are dropped. Destructive commands (`panic-test`, `fault-test <scenario>`) are passed on so the user is told about them: the kernel lists them as `[DANGER: blocked]` and `run` never starts them, so only the user typing one by hand can run it, at their own risk. Destructive, sensitive or privileged ones (`ai`, `shutdown`) set `requiresConfirmation`. The kernel checks every suggestion again before `run <n>`, so the AI never gets execution authority.
 7. The `ai_response` frame goes back to the kernel. Any failure becomes an `error` frame instead.
 
 | Error code | When |

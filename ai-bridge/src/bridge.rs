@@ -173,9 +173,13 @@ mod tests {
         let outcome =
             answerer().answer(&request("can you crash it?", None), &DiagnosticStore::new());
         let v = payload(&outcome);
-        assert_eq!(v["payload"]["commands"], serde_json::json!(["shutdown"]));
+        // panic-test goes through for the kernel to label and block; rm does not.
+        assert_eq!(
+            v["payload"]["commands"],
+            serde_json::json!(["panic-test", "shutdown"])
+        );
         assert_eq!(v["payload"]["requiresConfirmation"], true);
-        assert!(outcome.detail.unwrap().contains("panic-test"));
+        assert!(outcome.detail.unwrap().contains("rm -rf"));
     }
 
     #[test]
