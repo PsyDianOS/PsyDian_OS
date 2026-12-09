@@ -55,7 +55,7 @@ pub type CommandResult = Result<(), CommandError>;
 /// | `Safe`        | runs                        | runs                            |
 /// | `Sensitive`   | runs                        | runs after a y/N confirmation   |
 /// | `Privileged`  | runs                        | runs after a y/N confirmation   |
-/// | `Destructive` | runs after its confirmation | never runs: blocked             |
+/// | `Destructive` | runs after its confirmation | listed as DANGER, never runs    |
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Risk {
     /// Only reads and prints kernel state.
@@ -334,7 +334,9 @@ impl Blocked {
             Blocked::Unknown => "it is not a PsyDian command",
             Blocked::BadArguments => "it has the wrong number of arguments",
             Blocked::Recursive => "a suggestion cannot run other suggestions",
-            Blocked::Destructive => "it is destructive; type it yourself if you really mean it",
+            Blocked::Destructive => {
+                "it can crash the kernel; 'run' never starts it, so type it yourself at your own risk"
+            }
         }
     }
 }
@@ -720,6 +722,12 @@ fn print_suggested(suggested: &Suggested) {
         }
         match check_suggestion(line) {
             Ok(entry) => println!(" [{}]", entry.risk),
+            // Shown, not hidden, so the user knows what the AI meant and why
+            // it will not run; only typing it by hand can start it.
+            Err(Blocked::Destructive) => {
+                println!(" [DANGER: blocked]");
+                println!("       Can crash the kernel. 'run' will not start it; type it yourself at your own risk.");
+            }
             Err(blocked) => println!(" [blocked: {}]", blocked.reason()),
         }
     }

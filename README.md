@@ -141,7 +141,7 @@ The AI never runs anything. Its suggested commands are listed with a number and 
 | safe | `help`, `info`, `meminfo`, `uptime`, `logs`, `diag`, ... | runs |
 | sensitive | `ai` | asks y/N first |
 | privileged | `shutdown` | asks y/N first |
-| destructive | `panic-test`, `fault-test` | blocked |
+| destructive | `panic-test`, `fault-test` | listed as `[DANGER: blocked]`; `run` never starts it, only typing it yourself can (at your own risk) |
 
 `help <command>` shows a command's risk level. The full policy is in the [security design](https://psydianos.github.io/docs/engineering/security.html) (section 5.2).
 

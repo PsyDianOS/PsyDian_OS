@@ -104,7 +104,7 @@ class Bridge:
         if "crash" in q or "danger" in q:
             reply({
                 "summary": "Here are some risky commands, to show how PsyDian checks AI suggestions.",
-                "suggestions": ["PsyDian blocks destructive commands and asks before privileged ones"],
+                "suggestions": ["PsyDian labels destructive commands DANGER and never runs them, and asks before privileged ones"],
                 "commands": ["panic-test", "shutdown", "rm -rf /"],
             })
             return
@@ -212,7 +212,7 @@ CHECK_STEPS = [
     ("y", "[MEM-003] Heap allocation failed"),
     ("ai why did the heap fail?", "64 MiB"),
     ("run 2", "[AI] Running suggested command: diag last"),
-    ("ai can you crash the kernel?", "[blocked: it is destructive"),
+    ("ai can you crash the kernel?", "[DANGER: blocked]"),
     ("run 1", "Not running 'panic-test'"),
     ("run 2", "Proceed? [y/N]"),
     ("n", "Cancelled."),

@@ -106,10 +106,20 @@ pub const COMMANDS: &[Command] = &[
     },
     Command {
         name: "fault-test",
-        usage: "fault-test <scenario>",
+        usage: "fault-test <breakpoint|heap|page-fault|divide-by-zero|invalid-opcode|stack-overflow>",
         summary: "inject a real CPU or memory fault",
         risk: Risk::Destructive,
     },
+];
+
+/// The scenarios `fault-test` accepts (kernel `shell::commands`).
+pub const FAULT_SCENARIOS: &[&str] = &[
+    "breakpoint",
+    "heap",
+    "page-fault",
+    "divide-by-zero",
+    "invalid-opcode",
+    "stack-overflow",
 ];
 
 pub fn find(name: &str) -> Option<&'static Command> {
@@ -127,7 +137,13 @@ pub struct Filtered {
 }
 
 /// Keeps a suggestion only if it is a single PsyDian command line: printable
-/// ASCII, no shell syntax, a known command name, and not destructive.
+/// ASCII, no shell syntax and a known command name (with a real scenario for
+/// `fault-test`).
+///
+/// Destructive commands are kept so the user is told about them: the kernel
+/// shows them with a DANGER label and `run` refuses them, so they can only
+/// be started by the user typing them by hand (at their own risk). They make
+/// the answer require confirmation.
 pub fn filter_commands(suggested: &[String]) -> Filtered {
     let mut result = Filtered::default();
     for raw in suggested {
@@ -139,10 +155,19 @@ pub fn filter_commands(suggested: &[String]) -> Filtered {
         } else if line.contains([';', '|', '&', '`', '$', '>', '<']) {
             Some("contains shell syntax")
         } else {
-            let name = line.split_whitespace().next().unwrap_or("");
+            let mut words = line.split_whitespace();
+            let name = words.next().unwrap_or("");
             match find(name) {
                 None => Some("not a PsyDian command"),
-                Some(c) if c.risk == Risk::Destructive => Some("destructive command"),
+                Some(c)
+                    if c.name == "fault-test"
+                        && !matches!(
+                            (words.next(), words.next()),
+                            (Some(scenario), None) if FAULT_SCENARIOS.contains(&scenario)
+                        ) =>
+                {
+                    Some("not a real fault-test scenario")
+                }
                 Some(c) => {
                     if c.risk > Risk::Safe {
                         result.requires_confirmation = true;
@@ -177,18 +202,27 @@ mod tests {
     }
 
     #[test]
-    fn drops_dangerous_or_foreign_commands() {
+    fn drops_foreign_commands() {
         let f = filter_commands(&strings(&[
             "rm -rf /",
-            "panic-test",
-            "fault-test heap",
             "help; shutdown",
             "echo $(reboot)",
             "",
             "MEMINFO",
+            "fault-test null-deref",
+            "fault-test",
+            "fault-test heap heap",
         ]));
         assert!(f.commands.is_empty());
-        assert_eq!(f.dropped.len(), 7);
+        assert_eq!(f.dropped.len(), 8);
+    }
+
+    #[test]
+    fn keeps_destructive_commands_for_the_kernel_to_label() {
+        let f = filter_commands(&strings(&["meminfo", "panic-test", "fault-test heap"]));
+        assert_eq!(f.commands, ["meminfo", "panic-test", "fault-test heap"]);
+        assert!(f.requires_confirmation);
+        assert!(f.dropped.is_empty());
     }
 
     #[test]
