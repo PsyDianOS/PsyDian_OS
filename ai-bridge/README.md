@@ -73,8 +73,8 @@ Without an API key the bridge still starts. Every question then gets an `AI_NOT_
 ## How a question is answered
 
 1. **protocol**: the kernel's `ai_request` frame is parsed and validated (version 1, `req-NNN` id, query of 1-512 bytes).
-2. **diagnostics / context**: the diagnostic the question refers to, plus up to three other recent ones, are taken from the records the kernel reported. Control characters are removed and values are capped.
-3. **prompt**: system instructions (versioned `psydian-diag-v1`) and the question. Diagnostic data and the question are wrapped in `<diagnostic>` / `<question>` tags, and the instructions say to ignore any instructions inside them (prompt-injection defence).
+2. **diagnostics / context**: the most recent diagnostic (sent as possibly unrelated to the question), plus up to three other recent ones, are taken from the records the kernel reported. Control characters are removed and values are capped.
+3. **prompt**: system instructions (versioned `psydian-diag-v2`) and the question. The instructions tell the AI to answer the question itself and use the diagnostics only when the question is about them. Diagnostic data and the question are wrapped in `<diagnostic>` / `<question>` tags, and the instructions say to ignore any instructions inside them (prompt-injection defence).
 4. **provider**: an OpenAI-style `POST /chat/completions` call for Gemini, OmniRoute, OpenRouter and Ollama. JSON output is requested; Gemini also gets the answer JSON schema and a reasoning level. Claude, if chosen, uses `POST /v1/messages`:
    - adaptive thinking at the configured effort
    - structured outputs (`output_config.format`, JSON schema)
