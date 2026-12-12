@@ -56,7 +56,10 @@ fn usable_frame_range(region: &MemoryRegion) -> Option<(u64, u64)> {
     if region.kind != MemoryRegionKind::Usable {
         return None;
     }
-    let start = region.start.max(LOWEST_FRAME_ADDRESS).next_multiple_of(FRAME_SIZE);
+    let start = region
+        .start
+        .max(LOWEST_FRAME_ADDRESS)
+        .next_multiple_of(FRAME_SIZE);
     let end = region.end / FRAME_SIZE * FRAME_SIZE;
     (start < end).then_some((start, end))
 }
@@ -109,8 +112,7 @@ fn skips_unusable_regions_and_low_memory() {
 #[test_case]
 fn aligns_partial_regions_to_frame_boundaries() {
     static REGIONS: spin::Once<[MemoryRegion; 1]> = spin::Once::new();
-    let regions =
-        REGIONS.call_once(|| [region(0x40_0800, 0x40_2800, MemoryRegionKind::Usable)]);
+    let regions = REGIONS.call_once(|| [region(0x40_0800, 0x40_2800, MemoryRegionKind::Usable)]);
     let mut allocator = unsafe { BootInfoFrameAllocator::new(regions) };
     // Only 0x401000..0x402000 is a complete frame inside the region.
     assert_eq!(allocator.total_frames(), 1);

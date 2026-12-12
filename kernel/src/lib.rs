@@ -49,7 +49,10 @@ pub static BOOTLOADER_CONFIG: BootloaderConfig = {
 pub fn init(boot_info: &'static mut BootInfo) {
     serial::init();
     info!(Subsystem::Boot, "BOOT-001", "PsyDian kernel booted.");
-    info!(Subsystem::Serial, "SER-001", "Serial port COM1 initialized.");
+    info!(
+        Subsystem::Serial,
+        "SER-001", "Serial port COM1 initialized."
+    );
 
     // The old VGA text buffer at 0xb8000 is not mapped by bootloader 0.11;
     // screen output goes through the framebuffer it hands us.
@@ -59,16 +62,12 @@ pub fn init(boot_info: &'static mut BootInfo) {
             framebuffer::init(framebuffer);
             info!(
                 Subsystem::Boot,
-                "BOOT-002",
-                "Framebuffer console initialized ({}x{}).",
-                info.width,
-                info.height
+                "BOOT-002", "Framebuffer console initialized ({}x{}).", info.width, info.height
             );
         }
         None => warn!(
             Subsystem::Boot,
-            "BOOT-003",
-            "Bootloader provided no framebuffer; serial output only."
+            "BOOT-003", "Bootloader provided no framebuffer; serial output only."
         ),
     }
 
@@ -107,9 +106,7 @@ pub fn init(boot_info: &'static mut BootInfo) {
         // the diagnostics use fixed-size buffers only.
         Err(err) => error!(
             Subsystem::Memory,
-            "MEM-001",
-            "Memory initialization failed: {}. Continuing without a heap.",
-            err
+            "MEM-001", "Memory initialization failed: {}. Continuing without a heap.", err
         ),
     }
 
@@ -130,8 +127,7 @@ pub fn init(boot_info: &'static mut BootInfo) {
     );
     info!(
         Subsystem::Input,
-        "INPUT-001",
-        "Input ready: PS/2 keyboard and serial console."
+        "INPUT-001", "Input ready: PS/2 keyboard and serial console."
     );
 
     info!(Subsystem::Boot, "BOOT-004", "Boot complete.");

@@ -15,10 +15,12 @@
 use super::Shell;
 use super::parser::ParsedCommand;
 use crate::diagnostics::{self, Diagnostic, DiagnosticId};
-use crate::logger::{self, Level, Subsystem};
 use crate::fixed::FixedString;
+use crate::logger::{self, Level, Subsystem};
 use crate::protocol::RequestId;
-use crate::protocol::inbound::{self, AiResponse, Printable, Reply, WaitError, MAX_COMMANDS, MAX_COMMAND_LENGTH};
+use crate::protocol::inbound::{
+    self, AiResponse, MAX_COMMAND_LENGTH, MAX_COMMANDS, Printable, Reply, WaitError,
+};
 use crate::{print, println};
 use core::fmt;
 
@@ -229,7 +231,9 @@ pub static COMMANDS: &[Command] = &[
         summary: "Trigger a controlled kernel panic",
         min_args: 0,
         max_args: 0,
-        confirmation: Some("This deliberately crashes the kernel. A restart is required afterwards."),
+        confirmation: Some(
+            "This deliberately crashes the kernel. A restart is required afterwards.",
+        ),
         risk: Risk::Destructive,
         handler: panic_test,
     },
@@ -614,7 +618,10 @@ fn diag(_shell: &mut Shell, command: &ParsedCommand) -> CommandResult {
                     "Diagnostic communication failed: record does not fit into a frame.",
                 ));
             }
-            println!("{} sent to the diagnostic channel.", DiagnosticId(record.id));
+            println!(
+                "{} sent to the diagnostic channel.",
+                DiagnosticId(record.id)
+            );
             Ok(())
         }
         (Some(selector), None) => {
@@ -634,7 +641,10 @@ fn ai(shell: &mut Shell, command: &ParsedCommand) -> CommandResult {
     let request = crate::protocol::send_ai_request(command.rest, related).ok_or(
         CommandError::Unavailable("Diagnostic communication failed: request is too long."),
     )?;
-    println!("[AI] Request {} sent to the AI Bridge. Waiting for the answer (Ctrl+C cancels)...", request);
+    println!(
+        "[AI] Request {} sent to the AI Bridge. Waiting for the answer (Ctrl+C cancels)...",
+        request
+    );
     // Suggestions from an older answer must not be run in reply to this one.
     shell.suggested = Suggested::new();
 
@@ -655,7 +665,10 @@ fn ai(shell: &mut Shell, command: &ParsedCommand) -> CommandResult {
                 format_args!("AI Bridge error for {}: {}", request, error.code),
             );
             if error.message.as_str().is_empty() {
-                println!("[AI] The AI Bridge reported {}.", Printable(error.code.as_str()));
+                println!(
+                    "[AI] The AI Bridge reported {}.",
+                    Printable(error.code.as_str())
+                );
             } else {
                 println!(
                     "[AI] The AI Bridge reported {}: {}",
@@ -663,7 +676,9 @@ fn ai(shell: &mut Shell, command: &ParsedCommand) -> CommandResult {
                     Printable(error.message.as_str())
                 );
             }
-            Err(CommandError::Unavailable("AI assistance unavailable for this request."))
+            Err(CommandError::Unavailable(
+                "AI assistance unavailable for this request.",
+            ))
         }
         Err(WaitError::Invalid(reason)) => {
             logger::record(
@@ -726,7 +741,9 @@ fn print_suggested(suggested: &Suggested) {
             // it will not run; only typing it by hand can start it.
             Err(Blocked::Destructive) => {
                 println!(" [DANGER: blocked]");
-                println!("       Can crash the kernel. 'run' will not start it; type it yourself at your own risk.");
+                println!(
+                    "       Can crash the kernel. 'run' will not start it; type it yourself at your own risk."
+                );
             }
             Err(blocked) => println!(" [blocked: {}]", blocked.reason()),
         }
@@ -761,16 +778,14 @@ fn run(shell: &mut Shell, command: &ParsedCommand) -> CommandResult {
             "No suggested commands. Ask the assistant first: ai <question>",
         ));
     }
-    let number = selector
-        .parse::<usize>()
-        .map_err(|_| CommandError::InvalidArguments("expected the number of a suggested command"))?;
+    let number = selector.parse::<usize>().map_err(|_| {
+        CommandError::InvalidArguments("expected the number of a suggested command")
+    })?;
     // Copied out so the suggestion survives a command that replaces the list.
-    let line: FixedString<MAX_COMMAND_LENGTH> = FixedString::from_str_truncated(
-        shell
-            .suggested
-            .get(number)
-            .ok_or(CommandError::InvalidArguments("no suggested command has this number"))?,
-    );
+    let line: FixedString<MAX_COMMAND_LENGTH> =
+        FixedString::from_str_truncated(shell.suggested.get(number).ok_or(
+            CommandError::InvalidArguments("no suggested command has this number"),
+        )?);
     let request = shell.suggested.request;
 
     let entry = match check_suggestion(line.as_str()) {
@@ -780,10 +795,20 @@ fn run(shell: &mut Shell, command: &ParsedCommand) -> CommandResult {
                 Level::Warn,
                 Subsystem::Ai,
                 "AI-011",
-                format_args!("Blocked AI-suggested command '{}': {}", Printable(line.as_str()), blocked.reason()),
+                format_args!(
+                    "Blocked AI-suggested command '{}': {}",
+                    Printable(line.as_str()),
+                    blocked.reason()
+                ),
             );
-            println!("[AI] Not running '{}': {}.", Printable(line.as_str()), blocked.reason());
-            return Err(CommandError::Unavailable("The suggested command was blocked."));
+            println!(
+                "[AI] Not running '{}': {}.",
+                Printable(line.as_str()),
+                blocked.reason()
+            );
+            return Err(CommandError::Unavailable(
+                "The suggested command was blocked.",
+            ));
         }
     };
 
@@ -799,7 +824,10 @@ fn run(shell: &mut Shell, command: &ParsedCommand) -> CommandResult {
                 Level::Info,
                 Subsystem::Ai,
                 "AI-012",
-                format_args!("AI-suggested command '{}' declined", Printable(line.as_str())),
+                format_args!(
+                    "AI-suggested command '{}' declined",
+                    Printable(line.as_str())
+                ),
             );
             return Err(CommandError::Cancelled);
         }
@@ -816,12 +844,17 @@ fn run(shell: &mut Shell, command: &ParsedCommand) -> CommandResult {
             OptionalId(request)
         ),
     );
-    println!("[AI] Running suggested command: {}", Printable(line.as_str()));
+    println!(
+        "[AI] Running suggested command: {}",
+        Printable(line.as_str())
+    );
     // Exactly the path a typed line takes: parse, validate, confirm, run.
     match shell.execute(line.as_str()) {
         super::Outcome::Executed => Ok(()),
         super::Outcome::Cancelled => Err(CommandError::Cancelled),
-        _ => Err(CommandError::Unavailable("The suggested command did not complete.")),
+        _ => Err(CommandError::Unavailable(
+            "The suggested command did not complete.",
+        )),
     }
 }
 
@@ -933,7 +966,9 @@ fn command_names_are_unique_and_valid() {
         assert!(command.min_args <= command.max_args);
         assert!(command.usage.starts_with(command.name));
         assert!(
-            COMMANDS[index + 1..].iter().all(|other| other.name != command.name),
+            COMMANDS[index + 1..]
+                .iter()
+                .all(|other| other.name != command.name),
             "duplicate command name"
         );
         // Every name must survive the parser's own validation.
@@ -979,7 +1014,11 @@ fn risk_levels_match_the_policy() {
     // Everything destructive also asks the user when typed by hand ...
     for command in COMMANDS {
         if command.risk == Risk::Destructive {
-            assert!(command.confirmation.is_some(), "{} needs a confirmation", command.name);
+            assert!(
+                command.confirmation.is_some(),
+                "{} needs a confirmation",
+                command.name
+            );
         }
     }
     // ... and the classification of the existing commands is fixed.
@@ -1000,17 +1039,38 @@ fn risk_levels_match_the_policy() {
 fn suggestions_are_checked_like_typed_commands() {
     assert_eq!(check_suggestion("meminfo").map(|c| c.name), Ok("meminfo"));
     assert_eq!(check_suggestion("  diag last ").map(|c| c.name), Ok("diag"));
-    assert_eq!(check_suggestion("shutdown").map(|c| c.risk), Ok(Risk::Privileged));
-    assert_eq!(check_suggestion("ai hi").map(|c| c.risk), Ok(Risk::Sensitive));
+    assert_eq!(
+        check_suggestion("shutdown").map(|c| c.risk),
+        Ok(Risk::Privileged)
+    );
+    assert_eq!(
+        check_suggestion("ai hi").map(|c| c.risk),
+        Ok(Risk::Sensitive)
+    );
     assert_eq!(check_suggestion("").err(), Some(Blocked::Invalid));
-    assert_eq!(check_suggestion("help;shutdown").err(), Some(Blocked::Invalid));
-    assert_eq!(check_suggestion("echo \"open").err(), Some(Blocked::Invalid));
+    assert_eq!(
+        check_suggestion("help;shutdown").err(),
+        Some(Blocked::Invalid)
+    );
+    assert_eq!(
+        check_suggestion("echo \"open").err(),
+        Some(Blocked::Invalid)
+    );
     assert_eq!(check_suggestion("rm -rf /").err(), Some(Blocked::Unknown));
     assert_eq!(check_suggestion("MEMINFO").err(), Some(Blocked::Unknown));
-    assert_eq!(check_suggestion("meminfo now").err(), Some(Blocked::BadArguments));
+    assert_eq!(
+        check_suggestion("meminfo now").err(),
+        Some(Blocked::BadArguments)
+    );
     assert_eq!(check_suggestion("run 1").err(), Some(Blocked::Recursive));
-    assert_eq!(check_suggestion("panic-test").err(), Some(Blocked::Destructive));
-    assert_eq!(check_suggestion("fault-test heap").err(), Some(Blocked::Destructive));
+    assert_eq!(
+        check_suggestion("panic-test").err(),
+        Some(Blocked::Destructive)
+    );
+    assert_eq!(
+        check_suggestion("fault-test heap").err(),
+        Some(Blocked::Destructive)
+    );
 }
 
 #[test_case]

@@ -299,7 +299,12 @@ fn record_formats_like_the_documented_log_line() {
 #[test_case]
 fn history_is_bounded() {
     for i in 0..(HISTORY_CAPACITY + 10) {
-        record(Level::Info, Subsystem::Kernel, "TEST-002", format_args!("{}", i));
+        record(
+            Level::Info,
+            Subsystem::Kernel,
+            "TEST-002",
+            format_args!("{}", i),
+        );
     }
     assert_eq!(history_len(), HISTORY_CAPACITY);
 }

@@ -3,9 +3,9 @@
 
 use bootloader_api::{BootInfo, entry_point};
 use core::panic::PanicInfo;
+use kernel::info;
 use kernel::logger::Subsystem;
 use kernel::shell::Shell;
-use kernel::info;
 
 entry_point!(kernel_main, config = &kernel::BOOTLOADER_CONFIG);
 

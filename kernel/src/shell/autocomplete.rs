@@ -16,10 +16,7 @@ pub enum Completion {
 }
 
 /// Completes `prefix` against `candidates`.
-pub fn complete(
-    prefix: &str,
-    candidates: impl Iterator<Item = &'static str>,
-) -> Completion {
+pub fn complete(prefix: &str, candidates: impl Iterator<Item = &'static str>) -> Completion {
     let mut matches = 0;
     let mut common: &'static str = "";
 
@@ -58,8 +55,14 @@ const NAMES: [&str; 5] = ["help", "history", "info", "meminfo", "panic-test"];
 
 #[test_case]
 fn unique_match() {
-    assert_eq!(complete("me", NAMES.into_iter()), Completion::Unique("meminfo"));
-    assert_eq!(complete("info", NAMES.into_iter()), Completion::Unique("info"));
+    assert_eq!(
+        complete("me", NAMES.into_iter()),
+        Completion::Unique("meminfo")
+    );
+    assert_eq!(
+        complete("info", NAMES.into_iter()),
+        Completion::Unique("info")
+    );
 }
 
 #[test_case]

@@ -123,7 +123,10 @@ impl FixedSizeBlockAllocator {
     /// # Safety
     /// See [`init`].
     unsafe fn init(&mut self, heap_start: usize, heap_size: usize) {
-        unsafe { self.fallback_allocator.init(heap_start as *mut u8, heap_size) };
+        unsafe {
+            self.fallback_allocator
+                .init(heap_start as *mut u8, heap_size)
+        };
     }
 
     fn fallback_alloc(&mut self, layout: Layout) -> *mut u8 {
