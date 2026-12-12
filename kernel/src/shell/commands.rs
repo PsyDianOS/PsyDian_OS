@@ -467,7 +467,17 @@ fn meminfo(_shell: &mut Shell, _command: &ParsedCommand) -> CommandResult {
     println!("Kernel heap");
     println!("  Start address:    {:#x}", crate::memory::heap::HEAP_START);
     println!("  Size:             {} KiB", stats.heap.size as u64 / KIB);
-    println!("  Used:             {} bytes", stats.heap.used);
+    let used_pct = if stats.heap.size > 0 {
+        (stats.heap.used * 1000) / stats.heap.size
+    } else {
+        0
+    };
+    println!(
+        "  Used:             {} bytes ({}.{}%)",
+        stats.heap.used,
+        used_pct / 10,
+        used_pct % 10
+    );
     println!("  Free:             {} bytes", stats.heap.free());
     println!("  Peak used:        {} bytes", stats.heap.peak_used);
     println!(
@@ -1036,4 +1046,38 @@ fn uptime_formatting() {
     let mut text: crate::fixed::FixedString<16> = crate::fixed::FixedString::new();
     let _ = write!(text, "{}", Uptime(12_345));
     assert_eq!(text, "12.34 s");
+}
+
+#[test_case]
+fn meminfo_heap_percentage_formatting() {
+    use crate::allocator::HeapStats;
+    use core::fmt::Write;
+
+    // 0%
+    let stats = HeapStats { size: 1000, used: 0, peak_used: 0, allocations: 0, live_allocations: 0, failed_allocations: 0 };
+    let pct = (stats.used * 1000) / stats.size;
+    let mut text: crate::fixed::FixedString<32> = crate::fixed::FixedString::new();
+    let _ = write!(text, "{} ({}.{}%)", stats.used, pct / 10, pct % 10);
+    assert_eq!(text, "0 (0.0%)");
+
+    // 25% (250/1000 = 25.0%)
+    let stats = HeapStats { size: 1000, used: 250, peak_used: 0, allocations: 0, live_allocations: 0, failed_allocations: 0 };
+    let pct = (stats.used * 1000) / stats.size;
+    text.clear();
+    let _ = write!(text, "{} ({}.{}%)", stats.used, pct / 10, pct % 10);
+    assert_eq!(text, "250 (25.0%)");
+
+    // 100%
+    let stats = HeapStats { size: 1000, used: 1000, peak_used: 0, allocations: 0, live_allocations: 0, failed_allocations: 0 };
+    let pct = (stats.used * 1000) / stats.size;
+    text.clear();
+    let _ = write!(text, "{} ({}.{}%)", stats.used, pct / 10, pct % 10);
+    assert_eq!(text, "1000 (100.0%)");
+
+    // Partial (e.g., 333/1000 = 33.3%)
+    let stats = HeapStats { size: 1000, used: 333, peak_used: 0, allocations: 0, live_allocations: 0, failed_allocations: 0 };
+    let pct = (stats.used * 1000) / stats.size;
+    text.clear();
+    let _ = write!(text, "{} ({}.{}%)", stats.used, pct / 10, pct % 10);
+    assert_eq!(text, "333 (33.3%)");
 }
