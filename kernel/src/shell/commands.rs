@@ -477,12 +477,27 @@ fn meminfo(_shell: &mut Shell, _command: &ParsedCommand) -> CommandResult {
     Ok(())
 }
 
-/// Formats milliseconds as seconds with two decimals, e.g. `12.34 s`.
+/// Formats milliseconds as human-readable uptime:
+/// - < 60s: "12.34 s"
+/// - < 3600s: "2 min 5 s"
+/// - >= 3600s: "1 h 2 min 5 s"
 struct Uptime(u64);
 
 impl fmt::Display for Uptime {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{}.{:02} s", self.0 / 1000, (self.0 % 1000) / 10)
+        let total_seconds = self.0 / 1000;
+        if total_seconds < 60 {
+            write!(f, "{}.{:02} s", total_seconds, (self.0 % 1000) / 10)
+        } else if total_seconds < 3600 {
+            let minutes = total_seconds / 60;
+            let seconds = total_seconds % 60;
+            write!(f, "{} min {} s", minutes, seconds)
+        } else {
+            let hours = total_seconds / 3600;
+            let minutes = (total_seconds % 3600) / 60;
+            let seconds = total_seconds % 60;
+            write!(f, "{} h {} min {} s", hours, minutes, seconds)
+        }
     }
 }
 
@@ -1033,7 +1048,15 @@ fn suggested_numbers_are_one_based_and_bounded() {
 #[test_case]
 fn uptime_formatting() {
     use core::fmt::Write;
-    let mut text: crate::fixed::FixedString<16> = crate::fixed::FixedString::new();
+    let mut text: crate::fixed::FixedString<32> = crate::fixed::FixedString::new();
     let _ = write!(text, "{}", Uptime(12_345));
     assert_eq!(text, "12.34 s");
+
+    text.clear();
+    let _ = write!(text, "{}", Uptime(125_000));
+    assert_eq!(text, "2 min 5 s");
+
+    text.clear();
+    let _ = write!(text, "{}", Uptime(3_725_000));
+    assert_eq!(text, "1 h 2 min 5 s");
 }
