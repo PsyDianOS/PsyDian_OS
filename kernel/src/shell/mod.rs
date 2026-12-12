@@ -314,7 +314,16 @@ fn blank_line_does_nothing() {
 #[test_case]
 fn valid_commands_execute() {
     let mut shell = Shell::new();
-    for line in ["help", "help meminfo", "info", "meminfo", "uptime", "echo hi there", "history", "logs 3 warn"] {
+    for line in [
+        "help",
+        "help meminfo",
+        "info",
+        "meminfo",
+        "uptime",
+        "echo hi there",
+        "history",
+        "logs 3 warn",
+    ] {
         assert_eq!(shell.execute(line), Outcome::Executed);
     }
 }
@@ -406,7 +415,10 @@ fn with_short_ai_timeouts(f: impl FnOnce()) {
     use crate::protocol::inbound;
     inbound::set_timeouts(300, 300);
     f();
-    inbound::set_timeouts(inbound::DEFAULT_BRIDGE_TIMEOUT_MS, inbound::DEFAULT_NO_BRIDGE_TIMEOUT_MS);
+    inbound::set_timeouts(
+        inbound::DEFAULT_BRIDGE_TIMEOUT_MS,
+        inbound::DEFAULT_NO_BRIDGE_TIMEOUT_MS,
+    );
 }
 
 #[test_case]
@@ -415,7 +427,10 @@ fn ai_request_is_sent_and_failure_does_not_break_the_shell() {
         let mut shell = Shell::new();
         input::clear();
         let frames = crate::protocol::frames_sent();
-        assert_eq!(shell.execute("ai why did the kernel panic?"), Outcome::Failed);
+        assert_eq!(
+            shell.execute("ai why did the kernel panic?"),
+            Outcome::Failed
+        );
         // The request left the kernel as a protocol frame ...
         assert_eq!(crate::protocol::frames_sent(), frames + 1);
         // ... and with no answer arriving, the shell simply carries on.
@@ -435,7 +450,10 @@ fn ai_answer_from_the_bridge_is_shown() {
         // The frame bytes never reached the shell as keystrokes.
         assert_eq!(input::pending(), 1); // only the leading line break
         input::clear();
-        assert_eq!(shell.execute("ai why did the heap allocation fail?"), Outcome::Executed);
+        assert_eq!(
+            shell.execute("ai why did the heap allocation fail?"),
+            Outcome::Executed
+        );
         assert_eq!(crate::protocol::inbound::frames_received(), received + 1);
     });
 }
@@ -500,7 +518,11 @@ fn answer_with_commands(shell: &mut Shell, commands: &str, requires_confirmation
     body.push_str(r#"{"type":"ai_response","version":1,"id":"{id}","payload":{"summary":"Try these.","commands":["#);
     body.push_str(commands);
     body.push_str(r#"],"requiresConfirmation":"#);
-    body.push_str(if requires_confirmation { "true" } else { "false" });
+    body.push_str(if requires_confirmation {
+        "true"
+    } else {
+        "false"
+    });
     body.push_str("}}");
     bridge_sends(body.as_str());
     input::clear();

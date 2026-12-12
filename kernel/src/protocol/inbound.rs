@@ -16,7 +16,7 @@
 //! rejected and counted; it can never execute anything.
 
 use super::json::{self, Value};
-use super::{MessageType, RequestId, MAX_FRAME_LENGTH, PROTOCOL_VERSION};
+use super::{MAX_FRAME_LENGTH, MessageType, PROTOCOL_VERSION, RequestId};
 use crate::fixed::FixedString;
 use crate::input::{self, Key};
 use crate::logger::{self, Level, Subsystem};
@@ -64,11 +64,15 @@ pub struct AiResponse {
 
 impl AiResponse {
     pub fn suggestions(&self) -> impl Iterator<Item = &str> {
-        self.suggestions[..self.suggestion_count].iter().map(|s| s.as_str())
+        self.suggestions[..self.suggestion_count]
+            .iter()
+            .map(|s| s.as_str())
     }
 
     pub fn commands(&self) -> impl Iterator<Item = &str> {
-        self.commands[..self.command_count].iter().map(|s| s.as_str())
+        self.commands[..self.command_count]
+            .iter()
+            .map(|s| s.as_str())
     }
 }
 
@@ -149,7 +153,10 @@ pub fn note_broken_frame() {
 
 /// Parses and validates one frame body.
 pub fn parse_frame(text: &str) -> Result<Inbound, Rejected> {
-    let reject = |reason: &'static str| Rejected { request: None, reason };
+    let reject = |reason: &'static str| Rejected {
+        request: None,
+        reason,
+    };
     let envelope = json::parse(text).map_err(|error| reject(error.0))?;
     if envelope.members().is_none() {
         return Err(reject("frame is not a JSON object"));
@@ -174,7 +181,10 @@ pub fn parse_frame(text: &str) -> Result<Inbound, Rejected> {
         let request = RequestId::parse(id).ok_or(reject("ai_response id is not a request id"))?;
         parse_response(request, payload)
             .map(Inbound::Response)
-            .map_err(|reason| Rejected { request: Some(request), reason })
+            .map_err(|reason| Rejected {
+                request: Some(request),
+                reason,
+            })
     } else if message_type == MessageType::Error.as_str() {
         // The error names the request either in the envelope id or in the
         // payload (`request_id`); an error without one is still accepted.
@@ -326,8 +336,8 @@ fn take_reply(request: RequestId) -> Option<MailboxItem> {
                 MailboxItem::Invalid(rejected) => rejected.request,
             };
             // An error without a request id is about the current exchange.
-            let unaddressed_error = matches!(item, MailboxItem::Valid(Inbound::Error(_)))
-                && item_request.is_none();
+            let unaddressed_error =
+                matches!(item, MailboxItem::Valid(Inbound::Error(_))) && item_request.is_none();
             if item_request == Some(request) || unaddressed_error {
                 return Some(item);
             }
@@ -351,7 +361,9 @@ pub fn wait_for_reply(request: RequestId) -> Result<Reply, WaitError> {
     loop {
         poll();
         let reply = match take_reply(request) {
-            Some(MailboxItem::Valid(Inbound::Response(response))) => Some(Ok(Reply::Answer(response))),
+            Some(MailboxItem::Valid(Inbound::Response(response))) => {
+                Some(Ok(Reply::Answer(response)))
+            }
             Some(MailboxItem::Valid(Inbound::Error(error))) => Some(Ok(Reply::BridgeError(error))),
             Some(MailboxItem::Invalid(rejected)) => Some(Err(WaitError::Invalid(rejected.reason))),
             Some(MailboxItem::Valid(Inbound::Status)) | None => None,
@@ -371,7 +383,9 @@ pub fn wait_for_reply(request: RequestId) -> Result<Reply, WaitError> {
             }
         }
         if crate::time::uptime_ms() >= deadline {
-            return Err(WaitError::Timeout { bridge_seen: bridge_seen || self::bridge_seen() });
+            return Err(WaitError::Timeout {
+                bridge_seen: bridge_seen || self::bridge_seen(),
+            });
         }
         if interrupts::are_enabled() {
             // The timer (100 Hz) or the next serial byte wakes us up.
@@ -442,7 +456,10 @@ fn valid_ai_response_is_accepted() {
             "limitations":["unknown fields are ignored"]}}"#,
     );
     assert_eq!(response.request, RequestId(4));
-    assert_eq!(response.summary, "The heap could not satisfy a 64 MiB request.");
+    assert_eq!(
+        response.summary,
+        "The heap could not satisfy a 64 MiB request."
+    );
     let mut suggestions = response.suggestions();
     assert_eq!(suggestions.next(), Some("Run meminfo"));
     assert_eq!(suggestions.next(), Some("Request less memory"));
@@ -464,8 +481,14 @@ fn optional_response_fields_default_to_empty() {
 #[test_case]
 fn invalid_responses_are_rejected_with_their_request() {
     let cases = [
-        (r#"{"type":"ai_response","version":1,"id":"req-002","payload":{}}"#, "summary is missing"),
-        (r#"{"type":"ai_response","version":1,"id":"req-002","payload":{"summary":"  "}}"#, "summary is empty"),
+        (
+            r#"{"type":"ai_response","version":1,"id":"req-002","payload":{}}"#,
+            "summary is missing",
+        ),
+        (
+            r#"{"type":"ai_response","version":1,"id":"req-002","payload":{"summary":"  "}}"#,
+            "summary is empty",
+        ),
         (
             r#"{"type":"ai_response","version":1,"id":"req-002","payload":{"summary":"x","suggestions":["1","2","3","4","5"]}}"#,
             "too many suggestions",
@@ -481,7 +504,13 @@ fn invalid_responses_are_rejected_with_their_request() {
     ];
     for (text, reason) in cases {
         let rejected = parse_frame(text).err().expect("must be rejected");
-        assert_eq!(rejected, Rejected { request: Some(RequestId(2)), reason });
+        assert_eq!(
+            rejected,
+            Rejected {
+                request: Some(RequestId(2)),
+                reason
+            }
+        );
     }
 }
 
@@ -526,7 +555,9 @@ fn bridge_errors_and_status_are_accepted() {
         _ => panic!("error frame not accepted"),
     }
     assert!(matches!(
-        parse_frame(r#"{"type":"status","version":1,"id":"stat-001","payload":{"state":"bridge_ready"}}"#),
+        parse_frame(
+            r#"{"type":"status","version":1,"id":"stat-001","payload":{"state":"bridge_ready"}}"#
+        ),
         Ok(Inbound::Status)
     ));
 }
@@ -544,10 +575,14 @@ fn replies_are_matched_to_their_request() {
     set_timeouts(200, 200);
     let mut frame: RawFrame = FixedString::new();
     // A stale reply for an older request is skipped ...
-    frame.push_str(r#"{"type":"ai_response","version":1,"id":"req-900","payload":{"summary":"old"}}"#);
+    frame.push_str(
+        r#"{"type":"ai_response","version":1,"id":"req-900","payload":{"summary":"old"}}"#,
+    );
     push_raw_frame(&frame);
     frame.clear();
-    frame.push_str(r#"{"type":"ai_response","version":1,"id":"req-901","payload":{"summary":"new"}}"#);
+    frame.push_str(
+        r#"{"type":"ai_response","version":1,"id":"req-901","payload":{"summary":"new"}}"#,
+    );
     push_raw_frame(&frame);
     match wait_for_reply(RequestId(901)) {
         Ok(Reply::Answer(response)) => assert_eq!(response.summary, "new"),
@@ -555,6 +590,9 @@ fn replies_are_matched_to_their_request() {
     }
     assert!(bridge_seen());
     // ... and nothing is left behind for the next request.
-    assert_eq!(wait_for_reply(RequestId(902)).err(), Some(WaitError::Timeout { bridge_seen: true }));
+    assert_eq!(
+        wait_for_reply(RequestId(902)).err(),
+        Some(WaitError::Timeout { bridge_seen: true })
+    );
     set_timeouts(DEFAULT_BRIDGE_TIMEOUT_MS, DEFAULT_NO_BRIDGE_TIMEOUT_MS);
 }

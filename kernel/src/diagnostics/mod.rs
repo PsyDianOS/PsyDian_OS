@@ -180,14 +180,23 @@ pub fn history_get(index: usize) -> Option<Diagnostic> {
 pub fn last() -> Option<Diagnostic> {
     without_interrupts(|| {
         let history = HISTORY.lock();
-        history.len().checked_sub(1).and_then(|index| history.get(index).copied())
+        history
+            .len()
+            .checked_sub(1)
+            .and_then(|index| history.get(index).copied())
     })
 }
 
 /// Finds a stored record by id. Returns `None` if it was never reported or
 /// has already been pushed out of the history.
 pub fn find(id: u32) -> Option<Diagnostic> {
-    without_interrupts(|| HISTORY.lock().iter().find(|record| record.id == id).copied())
+    without_interrupts(|| {
+        HISTORY
+            .lock()
+            .iter()
+            .find(|record| record.id == id)
+            .copied()
+    })
 }
 
 /// Releases the history lock unconditionally.
@@ -202,8 +211,13 @@ pub unsafe fn force_unlock() {
 #[test_case]
 fn report_assigns_increasing_ids_and_stores_the_record() {
     let first = report(
-        Diagnostic::new(Level::Warn, Subsystem::Kernel, "TEST-010", format_args!("first"))
-            .with("answer", 42),
+        Diagnostic::new(
+            Level::Warn,
+            Subsystem::Kernel,
+            "TEST-010",
+            format_args!("first"),
+        )
+        .with("answer", 42),
     );
     let second = report(Diagnostic::new(
         Level::Error,
@@ -256,8 +270,12 @@ fn report_sends_a_protocol_frame() {
 
 #[test_case]
 fn extra_context_entries_are_ignored() {
-    let mut diagnostic =
-        Diagnostic::new(Level::Info, Subsystem::Kernel, "TEST-014", format_args!("x"));
+    let mut diagnostic = Diagnostic::new(
+        Level::Info,
+        Subsystem::Kernel,
+        "TEST-014",
+        format_args!("x"),
+    );
     for _ in 0..MAX_CONTEXT_ENTRIES + 3 {
         diagnostic = diagnostic.with("key", "value");
     }

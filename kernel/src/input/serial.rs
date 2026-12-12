@@ -8,7 +8,7 @@
 //! handed to `protocol::inbound`; it never reaches the shell as keystrokes.
 
 use super::Key;
-use crate::protocol::{inbound, FRAME_PREFIX};
+use crate::protocol::{FRAME_PREFIX, inbound};
 use spin::Mutex;
 use x86_64::instructions::interrupts::without_interrupts;
 
@@ -93,11 +93,17 @@ impl Framer {
             // Not a frame after all: release what was held back.
             let held = core::mem::replace(&mut self.matched, 0);
             self.at_line_start = byte == b'\n' || byte == b'\r';
-            return Feed::Input { held, byte: Some(byte) };
+            return Feed::Input {
+                held,
+                byte: Some(byte),
+            };
         }
 
         self.at_line_start = byte == b'\n' || byte == b'\r';
-        Feed::Input { held: 0, byte: Some(byte) }
+        Feed::Input {
+            held: 0,
+            byte: Some(byte),
+        }
     }
 }
 
@@ -285,7 +291,12 @@ fn carriage_return_line_feed_is_one_enter() {
 
 #[test_case]
 fn arrow_key_escape_sequences() {
-    for (final_byte, key) in [(b'A', Key::Up), (b'B', Key::Down), (b'C', Key::Right), (b'D', Key::Left)] {
+    for (final_byte, key) in [
+        (b'A', Key::Up),
+        (b'B', Key::Down),
+        (b'C', Key::Right),
+        (b'D', Key::Left),
+    ] {
         assert_eq!(decode_byte(ESCAPE), None);
         assert_eq!(decode_byte(b'['), None);
         assert_eq!(decode_byte(final_byte), Some(key));

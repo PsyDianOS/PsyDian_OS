@@ -172,7 +172,11 @@ pub fn encode_ai_request(
 
 /// Encodes a kernel status announcement such as `ready`.
 pub fn encode_status(out: &mut impl Write, sequence: u32, state: &str) -> fmt::Result {
-    write_envelope_start(out, MessageType::Status, format_args!("stat-{:03}", sequence))?;
+    write_envelope_start(
+        out,
+        MessageType::Status,
+        format_args!("stat-{:03}", sequence),
+    )?;
     out.write_str("{\"state\":")?;
     write_json_string(out, state)?;
     write!(
@@ -281,17 +285,17 @@ fn diagnostic_envelope_matches_the_specification() {
 
 #[test_case]
 fn diagnostic_without_context_has_an_empty_object() {
-    let mut diagnostic = Diagnostic::new(
-        Level::Warn,
-        Subsystem::Shell,
-        "CMD-001",
-        format_args!("x"),
-    );
+    let mut diagnostic =
+        Diagnostic::new(Level::Warn, Subsystem::Shell, "CMD-001", format_args!("x"));
     diagnostic.id = 12;
     diagnostic.uptime_ms = 0;
     let mut message = Message::new();
     encode_diagnostic(&mut message, &diagnostic).unwrap();
-    assert!(message.as_str().ends_with("\"message\":\"x\",\"context\":{}}}"));
+    assert!(
+        message
+            .as_str()
+            .ends_with("\"message\":\"x\",\"context\":{}}}")
+    );
     assert!(message.as_str().contains("\"id\":\"diag-012\""));
 }
 
