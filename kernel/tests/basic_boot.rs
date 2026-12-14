@@ -4,9 +4,9 @@
 #![test_runner(kernel::test_runner)]
 #![reexport_test_harness_main = "test_main"]
 
+use bootloader_api::{BootInfo, entry_point};
 use core::panic::PanicInfo;
 use kernel::println;
-use bootloader_api::{entry_point, BootInfo};
 
 entry_point!(main, config = &kernel::BOOTLOADER_CONFIG);
 

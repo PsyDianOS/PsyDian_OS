@@ -40,7 +40,12 @@ impl History {
         if line.is_empty() {
             return;
         }
-        if let Some(last) = self.entries.len().checked_sub(1).and_then(|i| self.entries.get(i)) {
+        if let Some(last) = self
+            .entries
+            .len()
+            .checked_sub(1)
+            .and_then(|i| self.entries.get(i))
+        {
             if last.as_str() == line {
                 return;
             }
