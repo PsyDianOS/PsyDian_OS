@@ -1,0 +1,64 @@
+name: Bug report
+description: Something in PsyDian does not work as expected
+labels: [bug, needs-triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug. Never paste an API key into an issue.
+        Found a security problem? [Report it privately](https://github.com/PsyDianOS/PsyDian_OS/security/advisories/new) instead.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: A clear description of the problem, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Start PsyDian with `psydian`
+        2. Type `...`
+        3. See `...`
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Part of PsyDian
+      options:
+        - Not sure
+        - Kernel (boot, interrupts, drivers)
+        - Memory (paging, heap)
+        - Shell
+        - Diagnostics
+        - AI Bridge
+        - Installer or psydian command
+        - Documentation or website
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output
+      description: The terminal output, `logs`, or the `diag` record.
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: PsyDian version
+      description: The commit, from `git -C "$(psydian where)" log -1 --format=%h`.
+      placeholder: 56e6d08
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      value: |
+        - OS (Linux distribution, macOS version, or Windows + WSL):
+        - QEMU version (`qemu-system-x86_64 --version`):
+        - Rust toolchain (`rustc --version`):
+        - AI service, if the problem involves `ai` (Gemini, Ollama, mock, ...):
