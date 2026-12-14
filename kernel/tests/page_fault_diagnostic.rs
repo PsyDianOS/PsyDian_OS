@@ -10,7 +10,7 @@ use kernel::logger::{Level, Subsystem};
 use kernel::{QemuExitCode, diagnostics, exit_qemu, serial_println};
 
 /// Nothing is mapped here.
-const UNMAPPED_ADDRESS: u64 = 0xdead_beef_000;
+const UNMAPPED_ADDRESS: u64 = 0xdea_dbee_f000;
 
 entry_point!(main, config = &kernel::BOOTLOADER_CONFIG);
 

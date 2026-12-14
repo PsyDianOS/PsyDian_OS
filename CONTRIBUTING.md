@@ -30,6 +30,9 @@ Or by hand: install [rustup](https://rustup.rs/), QEMU (`qemu-system-x86_64`), g
 | `python3 scripts/mock-bridge.py --check` | End-to-end smoke test with the mock AI Bridge |
 | `cd ai-bridge && cargo test` | AI Bridge unit tests |
 | `cd ai-bridge && cargo clippy --all-targets` | AI Bridge lints |
+| `cargo fmt --all` and `cd ai-bridge && cargo fmt` | Format the Rust code |
+| `cargo clippy -p kernel --target x86_64-unknown-none --lib --bins --tests` | Kernel lints |
+| `cargo clippy -p psydian` | Launcher lints |
 
 Before you open a pull request, run the tests for every part you changed. CI runs all of them again on every pull request.
 
@@ -57,7 +60,7 @@ Before you open a pull request, run the tests for every part you changed. CI run
 - **Errors, not panics.** A recoverable failure should become a diagnostic record with an error code (see [observability and error codes](https://psydianos.github.io/docs/reference/observability.html)), and the kernel should keep running.
 - **The AI never gets authority.** Commands suggested by the AI must go through the risk policy in `kernel/src/shell/commands.rs` and the filter in `ai-bridge/src/safety.rs`. Changes that weaken either need a clear reason in the pull request.
 - **No secrets in the repository.** API keys belong in `~/.config/psydian/ai.env` or environment variables, never in code, tests or documentation.
-- Format Rust code with `rustfmt` before committing, and keep formatting-only changes out of feature pull requests.
+- Format Rust code with `rustfmt` and fix `clippy` warnings before committing; CI checks both. Keep formatting-only changes out of feature pull requests.
 
 ## Review
 
