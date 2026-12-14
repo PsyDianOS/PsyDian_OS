@@ -1,0 +1,32 @@
+# Rules for cargo-deny, run by .github/workflows/security.yml for the kernel
+# workspace and the AI Bridge. https://embarkstudios.github.io/cargo-deny/
+
+[advisories]
+# Vulnerabilities in any dependency fail the check. Unmaintained crates only do
+# so when PsyDian uses them directly (the default).
+yanked = "deny"
+ignore = []
+
+[licenses]
+# Licenses that are compatible with MIT OR Apache-2.0. Ask before adding one.
+allow = [
+    "Apache-2.0",
+    "BSD-3-Clause",
+    "CDLA-Permissive-2.0",
+    "ISC",
+    "MIT",
+    "Unicode-3.0",
+    "Zlib",
+]
+# The two projects share this file, and neither uses every license.
+unused-allowed-license = "allow"
+
+[bans]
+multiple-versions = "allow"
+wildcards = "deny"
+allow-wildcard-paths = true
+
+[sources]
+# Dependencies come from crates.io only.
+unknown-registry = "deny"
+unknown-git = "deny"

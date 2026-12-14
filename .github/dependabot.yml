@@ -1,0 +1,27 @@
+# Weekly updates, grouped so they do not arrive as a pile of small pull requests.
+# Security updates come separately, as soon as GitHub knows about a problem.
+version: 2
+updates:
+  - package-ecosystem: cargo
+    directories: ["/", "/ai-bridge"]
+    schedule:
+      interval: weekly
+    groups:
+      cargo:
+        update-types: [minor, patch]
+    labels: [dependencies]
+    commit-message:
+      prefix: build
+      include: scope
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+    labels: [dependencies, area/ci]
+    commit-message:
+      prefix: ci
+      include: scope
