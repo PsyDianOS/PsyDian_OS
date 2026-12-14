@@ -15,6 +15,11 @@ name = "kernel"
 path = "src/main.rs"
 test = false
 
+[lints.clippy]
+# Clippy suggests boxing large variants. Diagnostics and bridge replies use
+# fixed-size buffers on purpose: they must work without a heap.
+large_enum_variant = "allow"
+
 [dependencies]
 bootloader_api = "0.11.17"
 uart_16550 = "0.3.2"

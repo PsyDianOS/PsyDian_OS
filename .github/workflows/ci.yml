@@ -10,6 +10,41 @@ permissions:
   contents: read
 
 jobs:
+  lint:
+    name: Format and lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # A fixed nightly, so a new lint cannot fail an unrelated pull request.
+      # The build job follows rust-toolchain.toml and still catches breakage in
+      # newer nightlies. To update: change the date, fix what clippy reports.
+      RUSTUP_TOOLCHAIN: nightly-2026-09-09
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install the toolchain
+        run: >-
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+          --component clippy,rustfmt,rust-src,llvm-tools-preview
+          --target x86_64-unknown-none
+
+      - name: rustfmt (kernel and launcher)
+        run: cargo fmt --all -- --check
+
+      - name: rustfmt (AI Bridge)
+        run: cargo fmt --manifest-path ai-bridge/Cargo.toml -- --check
+
+      # Not --all-targets: that also builds the kernel binary as a test, which
+      # needs the standard library.
+      - name: clippy (kernel)
+        run: cargo clippy --package kernel --target x86_64-unknown-none --lib --bins --tests -- -D warnings
+
+      - name: clippy (launcher)
+        run: cargo clippy --package psydian -- -D warnings
+
+      - name: clippy (AI Bridge)
+        run: cargo clippy --manifest-path ai-bridge/Cargo.toml --all-targets -- -D warnings
+
   build-and-test:
     name: Install, build and test
     runs-on: ubuntu-latest
@@ -21,7 +56,7 @@ jobs:
         run: shellcheck scripts/install.sh scripts/psydian scripts/run-qemu.sh
 
       - name: PR command bot tests
-        run: node --test .github/scripts/commands.test.js .github/scripts/reset-lgtm.test.js
+        run: node --test .github/scripts/commands.test.js .github/scripts/reset-lgtm.test.js .github/scripts/greeting.test.js
 
       # The same one-command installer testers use: installs QEMU, Rust,
       # builds the kernel, installs `psydian` and runs the smoke test.

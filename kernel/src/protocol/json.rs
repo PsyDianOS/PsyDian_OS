@@ -57,7 +57,11 @@ impl<'a> Value<'a> {
     /// Iterates over the `(raw key, value)` pairs of an object.
     pub fn members(self) -> Option<Members<'a>> {
         match self {
-            Value::Object(text) => Some(Members { text, pos: 1, done: false }),
+            Value::Object(text) => Some(Members {
+                text,
+                pos: 1,
+                done: false,
+            }),
             _ => None,
         }
     }
@@ -65,7 +69,11 @@ impl<'a> Value<'a> {
     /// Iterates over the items of an array.
     pub fn items(self) -> Option<Items<'a>> {
         match self {
-            Value::Array(text) => Some(Items { text, pos: 1, done: false }),
+            Value::Array(text) => Some(Items {
+                text,
+                pos: 1,
+                done: false,
+            }),
             _ => None,
         }
     }
@@ -304,19 +312,19 @@ fn scan_string(bytes: &[u8], pos: usize) -> Result<usize, Error> {
     loop {
         match bytes.get(pos) {
             Some(b'"') => return Ok(pos + 1),
-            Some(b'\\') => {
-                match bytes.get(pos + 1) {
-                    Some(b'"' | b'\\' | b'/' | b'b' | b'f' | b'n' | b'r' | b't') => pos += 2,
-                    Some(b'u') => {
-                        let digits = bytes.get(pos + 2..pos + 6).ok_or(Error("invalid \\u escape"))?;
-                        if !digits.iter().all(u8::is_ascii_hexdigit) {
-                            return Err(Error("invalid \\u escape"));
-                        }
-                        pos += 6;
+            Some(b'\\') => match bytes.get(pos + 1) {
+                Some(b'"' | b'\\' | b'/' | b'b' | b'f' | b'n' | b'r' | b't') => pos += 2,
+                Some(b'u') => {
+                    let digits = bytes
+                        .get(pos + 2..pos + 6)
+                        .ok_or(Error("invalid \\u escape"))?;
+                    if !digits.iter().all(u8::is_ascii_hexdigit) {
+                        return Err(Error("invalid \\u escape"));
                     }
-                    _ => return Err(Error("invalid escape sequence")),
+                    pos += 6;
                 }
-            }
+                _ => return Err(Error("invalid escape sequence")),
+            },
             Some(&c) if c < 0x20 => return Err(Error("control character in a string")),
             Some(_) => pos += 1,
             None => return Err(Error("unterminated string")),
@@ -376,7 +384,10 @@ fn parses_scalars() {
 fn walks_objects_and_arrays() {
     let value = parse(r#"{"a": 1, "list": ["x", "y\n"], "nested": {"b": null}}"#).unwrap();
     assert_eq!(value.get("a").and_then(Value::as_u32), Some(1));
-    assert_eq!(value.get("nested").and_then(|n| n.get("b")), Some(Value::Null));
+    assert_eq!(
+        value.get("nested").and_then(|n| n.get("b")),
+        Some(Value::Null)
+    );
     assert_eq!(value.get("missing"), None);
 
     let mut items = value.get("list").and_then(Value::items).unwrap();
@@ -401,7 +412,10 @@ fn decodes_escapes() {
 #[test_case]
 fn decoding_does_not_truncate() {
     let mut out: FixedString<4> = FixedString::new();
-    assert_eq!(decode_string("hello", &mut out), Err(Error("string is too long")));
+    assert_eq!(
+        decode_string("hello", &mut out),
+        Err(Error("string is too long"))
+    );
     assert_eq!(out, "");
 }
 

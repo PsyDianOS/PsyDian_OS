@@ -46,18 +46,19 @@ Inside PsyDian, type `help` to list the shell commands and `shutdown` to quit.
 
 **Windows:** run `wsl --install` in PowerShell (as administrator), restart, open "Ubuntu" from the Start menu and run the command there.
 
-## Current status
+## Status and roadmap
 
-| Week | Scope | Status |
+The latest release is **[0.1.0](https://github.com/PsyDianOS/PsyDian_OS/releases/tag/v0.1.0)** (December 2026). PsyDian is a research prototype for QEMU; do not use it for real data. See the [changelog](CHANGELOG.md) for what has changed since.
+
+| Release | Theme | Target |
 |---|---|---|
-| 1 | Requirements, documentation, toolchain | Done |
-| 2 | Bootable kernel, serial output, logging | Done |
-| 3 | Exceptions, interrupts, paging, heap | Done |
-| 4 | Keyboard and serial input, shell | Done |
-| 5 | Logger levels, diagnostics, panic handling, message protocol | Done |
-| 6 | Host-side AI Bridge | Done |
-| 7 | External AI integration and safety validation | Done (free Gemini, OmniRoute, OpenRouter, Ollama; Claude optional) |
-| 8 | Integration, testing, demo | In progress (one-command installer, CI and end-to-end self-tests done; demo website and final report left) |
+| 0.1.0 | Kernel, shell, diagnostics, AI Bridge | Released |
+| [0.2.0](https://github.com/PsyDianOS/PsyDian_OS/issues/39) | Multitasking | January 2027 |
+| [0.3.0](https://github.com/PsyDianOS/PsyDian_OS/issues/40) | User mode and system calls | February 2027 |
+| [0.4.0](https://github.com/PsyDianOS/PsyDian_OS/issues/41) | Storage and a file system | March 2027 |
+| [0.5.0](https://github.com/PsyDianOS/PsyDian_OS/issues/42) | Programs from disk | April 2027 |
+
+Dates are targets, not promises. The [Phase 2 roadmap](https://psydianos.github.io/docs/product/phase-2-roadmap.html) has the details.
 
 ## Manual setup
 
@@ -163,7 +164,9 @@ Cargo.toml          workspace + host-side launcher package
 build.rs            builds the bootable disk image from the kernel
 src/main.rs         launcher: runs QEMU for `cargo run` and for kernel tests
 scripts/            installer, `psydian` command, mock AI Bridge and smoke test
-.github/workflows/  CI: runs the installer, smoke test and kernel tests
+ai-bridge/          host-side AI Bridge (its own Cargo project)
+website/            the project website
+.github/            CI, comment bot, issue and pull request templates
 kernel/
   src/
     main.rs         kernel entry point
