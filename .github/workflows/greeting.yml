@@ -1,0 +1,31 @@
+name: Greeting
+
+# Runs the organization's greeting bot (greeting-bot.yml) for this repository.
+#
+# To add the bot to another PsyDianOS repository, copy this file into its
+# .github/workflows/ and:
+# - set `workflows:` to the `name:` of the workflow that runs on its pull
+#   requests (for example `Docs` in the docs repository),
+# - replace `uses: ./...` with
+#   `uses: PsyDianOS/PsyDian_OS/.github/workflows/greeting-bot.yml@main`,
+# - change or drop `pr-tips`.
+# The repository also needs a CONTRIBUTING.md, which the greeting links to.
+on:
+  issues:
+    types: [opened]
+  workflow_run:
+    workflows: [CI] # the `name:` in ci.yml
+    types: [requested]
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+jobs:
+  greet:
+    uses: ./.github/workflows/greeting-bot.yml
+    with:
+      pr-tips: |
+        Fill in the checklist in the description, for example `cargo ktest` for kernel changes and `python3 scripts/mock-bridge.py --check` for the shell.
+        Comment `/help` for the commands you can use on this pull request.
