@@ -953,7 +953,7 @@ fn fault_test(_shell: &mut Shell, command: &ParsedCommand) -> CommandResult {
         }
         "page-fault" => {
             // Nothing is mapped at this address.
-            let unmapped = 0xdead_beef_000_u64 as *mut u8;
+            let unmapped = 0xdea_dbee_f000_u64 as *mut u8;
             unsafe { unmapped.write_volatile(42) };
             Ok(())
         }

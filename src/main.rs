@@ -1,16 +1,18 @@
 //! Host-side launcher for PsyDian.
 //!
-//! * `cargo run`                 boots the kernel image in a QEMU window, with the
-//!                               serial port attached to this terminal.
-//! * `cargo run -- --headless`   the same without a window (serial console only).
-//! * `cargo run -- --debug`      also logs CPU exceptions/resets to `qemu.log`.
-//! * `cargo run -- --serial-tcp PORT`  serial port on 127.0.0.1:PORT instead
-//!                               of this terminal; QEMU waits until a client
-//!                               (the AI Bridge) connects.
-//! * `cargo ktest`               cargo calls this binary once per kernel test
-//!                               executable (see `.cargo/config.toml`). The ELF
-//!                               is wrapped in a bootable image, run headless,
-//!                               and QEMU's exit code is turned into pass/fail.
+//! ```text
+//! `cargo run`                 boots the kernel image in a QEMU window, with the
+//!                             serial port attached to this terminal.
+//! `cargo run -- --headless`   the same without a window (serial console only).
+//! `cargo run -- --debug`      also logs CPU exceptions/resets to `qemu.log`.
+//! `cargo run -- --serial-tcp PORT`  serial port on 127.0.0.1:PORT instead
+//!                             of this terminal; QEMU waits until a client
+//!                             (the AI Bridge) connects.
+//! `cargo ktest`               cargo calls this binary once per kernel test
+//!                             executable (see `.cargo/config.toml`). The ELF
+//!                             is wrapped in a bootable image, run headless,
+//!                             and QEMU's exit code is turned into pass/fail.
+//! ```
 
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode, Stdio};

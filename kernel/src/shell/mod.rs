@@ -120,13 +120,13 @@ impl Shell {
                 }
                 Key::Tab if interactive => self.complete(),
                 Key::Up if interactive => {
-                    if let Some(entry) = self.history.previous() {
+                    if let Some(entry) = self.history.older() {
                         let entry = Line::from_str_truncated(entry);
                         self.replace_line(entry.as_str());
                     }
                 }
                 Key::Down if interactive => {
-                    let entry = Line::from_str_truncated(self.history.next().unwrap_or(""));
+                    let entry = Line::from_str_truncated(self.history.newer().unwrap_or(""));
                     self.replace_line(entry.as_str());
                 }
                 // No cursor movement inside the line yet.
@@ -241,17 +241,17 @@ impl Shell {
             return Outcome::InvalidArguments;
         }
 
-        if let Some(warning) = entry.confirmation {
-            if !self.confirm(warning) {
-                println!("Cancelled.");
-                logger::record(
-                    Level::Info,
-                    Subsystem::Shell,
-                    "CMD-004",
-                    format_args!("Command '{}' cancelled at confirmation", entry.name),
-                );
-                return Outcome::Cancelled;
-            }
+        if let Some(warning) = entry.confirmation
+            && !self.confirm(warning)
+        {
+            println!("Cancelled.");
+            logger::record(
+                Level::Info,
+                Subsystem::Shell,
+                "CMD-004",
+                format_args!("Command '{}' cancelled at confirmation", entry.name),
+            );
+            return Outcome::Cancelled;
         }
 
         match (entry.handler)(self, &command) {
