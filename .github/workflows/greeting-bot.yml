@@ -1,0 +1,64 @@
+name: Greeting bot
+
+# Welcomes people on their first issue and their first pull request, in any
+# repository of the organization. The logic is in .github/scripts/greeting.js.
+#
+# This is a reusable workflow: each repository calls it from a small workflow
+# of its own (see greeting.yml here, and the comment there for how to add the
+# bot to another repository). It always runs the script from PsyDian_OS's main
+# branch, so every repository gets the same bot.
+#
+# Issues: the caller's `issues` event runs with a token that can comment.
+#
+# Pull requests: a pull request from a fork only gets a read-only token, so its
+# own event cannot comment, and GitHub blocks pull_request_target on public
+# repositories by default. Like pr-labels.yml, the caller follows its CI
+# instead: workflow_run runs from the default branch, with a token that can
+# comment. The script greets each pull request only once.
+#
+# That is safe because nothing checks out or runs the pull request's code, or
+# uses anything CI produced.
+on:
+  workflow_call:
+    inputs:
+      pr-tips:
+        description: Extra bullet points for the pull request greeting, one per line (for example how to test a change).
+        type: string
+        required: false
+        default: ''
+
+jobs:
+  greet:
+    name: Greet first-time contributors
+    if: >-
+      github.event_name == 'issues' ||
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.event == 'pull_request' &&
+       github.event.workflow_run.run_attempt == 1)
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+    # Two quick pushes start CI twice; one at a time, so only one greeting is posted.
+    concurrency:
+      group: greeting-${{ github.repository }}-${{ github.event.issue.number || format('{0}:{1}', github.event.workflow_run.head_repository.full_name, github.event.workflow_run.head_branch) }}
+      cancel-in-progress: false
+    steps:
+      # The bot's own code, never the pull request's.
+      - uses: actions/checkout@v4
+        with:
+          repository: PsyDianOS/PsyDian_OS
+          ref: main
+          sparse-checkout: .github/scripts
+          path: greeting-bot
+          persist-credentials: false
+
+      - uses: actions/github-script@v7
+        env:
+          PR_TIPS: ${{ inputs.pr-tips }}
+        with:
+          script: |
+            const { run } = require('./greeting-bot/.github/scripts/greeting.js');
+            await run({ github, context, core, prTips: process.env.PR_TIPS });
