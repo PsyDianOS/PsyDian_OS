@@ -467,7 +467,11 @@ fn meminfo(_shell: &mut Shell, _command: &ParsedCommand) -> CommandResult {
     println!("Kernel heap");
     println!("  Start address:    {:#x}", crate::memory::heap::HEAP_START);
     println!("  Size:             {} KiB", stats.heap.size as u64 / KIB);
-    println!("  Used:             {} bytes", stats.heap.used);
+    println!(
+        "  Used:             {} bytes ({})",
+        stats.heap.used,
+        Percent(stats.heap.used, stats.heap.size)
+    );
     println!("  Free:             {} bytes", stats.heap.free());
     println!("  Peak used:        {} bytes", stats.heap.peak_used);
     println!(
@@ -477,12 +481,49 @@ fn meminfo(_shell: &mut Shell, _command: &ParsedCommand) -> CommandResult {
     Ok(())
 }
 
-/// Formats milliseconds as seconds with two decimals, e.g. `12.34 s`.
+/// Formats `used` as a percentage of `size` with one decimal place, using
+/// integer arithmetic only: `Percent(1, 3)` is "33.3%". A zero `size` is "0.0%".
+struct Percent(usize, usize);
+
+impl fmt::Display for Percent {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let tenths = (self.0 as u64 * 1000)
+            .checked_div(self.1 as u64)
+            .unwrap_or(0);
+        write!(f, "{}.{}%", tenths / 10, tenths % 10)
+    }
+}
+
+/// Formats milliseconds as a precise log timestamp in seconds: "12.34 s".
+struct Timestamp(u64);
+
+impl fmt::Display for Timestamp {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{}.{:02} s", self.0 / 1000, (self.0 % 1000) / 10)
+    }
+}
+
+/// Formats milliseconds as human-readable uptime:
+/// - < 60s: "12.34 s"
+/// - < 3600s: "2 min 5 s"
+/// - >= 3600s: "1 h 2 min 5 s"
 struct Uptime(u64);
 
 impl fmt::Display for Uptime {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{}.{:02} s", self.0 / 1000, (self.0 % 1000) / 10)
+        let total_seconds = self.0 / 1000;
+        if total_seconds < 60 {
+            write!(f, "{}.{:02} s", total_seconds, (self.0 % 1000) / 10)
+        } else if total_seconds < 3600 {
+            let minutes = total_seconds / 60;
+            let seconds = total_seconds % 60;
+            write!(f, "{} min {} s", minutes, seconds)
+        } else {
+            let hours = total_seconds / 3600;
+            let minutes = (total_seconds % 3600) / 60;
+            let seconds = total_seconds % 60;
+            write!(f, "{} h {} min {} s", hours, minutes, seconds)
+        }
     }
 }
 
@@ -557,7 +598,7 @@ fn logs(_shell: &mut Shell, command: &ParsedCommand) -> CommandResult {
         println!(
             "{:>4} {:>9} {}",
             record.sequence,
-            Uptime(record.uptime_ms),
+            Timestamp(record.uptime_ms),
             record
         );
     }
@@ -1033,7 +1074,51 @@ fn suggested_numbers_are_one_based_and_bounded() {
 #[test_case]
 fn uptime_formatting() {
     use core::fmt::Write;
-    let mut text: crate::fixed::FixedString<16> = crate::fixed::FixedString::new();
+    let mut text: crate::fixed::FixedString<32> = crate::fixed::FixedString::new();
     let _ = write!(text, "{}", Uptime(12_345));
     assert_eq!(text, "12.34 s");
+
+    text.clear();
+    let _ = write!(text, "{}", Uptime(125_000));
+    assert_eq!(text, "2 min 5 s");
+
+    text.clear();
+    let _ = write!(text, "{}", Uptime(3_725_000));
+    assert_eq!(text, "1 h 2 min 5 s");
+
+    text.clear();
+    let _ = write!(text, "{}", Uptime(59_999));
+    assert_eq!(text, "59.99 s");
+
+    text.clear();
+    let _ = write!(text, "{}", Uptime(60_000));
+    assert_eq!(text, "1 min 0 s");
+
+    text.clear();
+    let _ = write!(text, "{}", Uptime(3_600_000));
+    assert_eq!(text, "1 h 0 min 0 s");
+}
+
+#[test_case]
+fn percent_formatting() {
+    use core::fmt::Write;
+    let mut text: crate::fixed::FixedString<16> = crate::fixed::FixedString::new();
+    for (used, size, expected) in [
+        (0, 1000, "0.0%"),
+        (333, 1000, "33.3%"),
+        (1000, 1000, "100.0%"),
+        (5, 0, "0.0%"),
+    ] {
+        text.clear();
+        let _ = write!(text, "{}", Percent(used, size));
+        assert_eq!(text, expected);
+    }
+}
+
+#[test_case]
+fn timestamp_keeps_hundredths_after_a_minute() {
+    use core::fmt::Write;
+    let mut text: crate::fixed::FixedString<16> = crate::fixed::FixedString::new();
+    let _ = write!(text, "{}", Timestamp(66_345));
+    assert_eq!(text, "66.34 s");
 }
