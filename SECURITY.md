@@ -31,3 +31,7 @@ Report it privately through GitHub: open the repository's **Security** tab and c
 - We confirm we received your report within 7 days.
 - We investigate, keep you updated, and agree a disclosure date with you.
 - Once the fix is merged, we credit you in the release notes unless you prefer to stay anonymous.
+
+## What we check automatically
+
+Every pull request and every week: known vulnerabilities, licenses and sources of all dependencies (`cargo-deny`, rules in [deny.toml](deny.toml)), and CodeQL code scanning. Dependabot opens pull requests for updates, and GitHub blocks pushes that contain known kinds of API keys.
