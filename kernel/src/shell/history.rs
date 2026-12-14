@@ -40,16 +40,20 @@ impl History {
         if line.is_empty() {
             return;
         }
-        if let Some(last) = self.entries.len().checked_sub(1).and_then(|i| self.entries.get(i)) {
-            if last.as_str() == line {
-                return;
-            }
+        if let Some(last) = self
+            .entries
+            .len()
+            .checked_sub(1)
+            .and_then(|i| self.entries.get(i))
+            && last.as_str() == line
+        {
+            return;
         }
         self.entries.push_overwrite(Line::from_str_truncated(line));
     }
 
     /// Up arrow: steps to the next older entry. Stays on the oldest one.
-    pub fn previous(&mut self) -> Option<&str> {
+    pub fn older(&mut self) -> Option<&str> {
         if self.entries.is_empty() {
             return None;
         }
@@ -63,7 +67,7 @@ impl History {
 
     /// Down arrow: steps to the next newer entry. Returns `None` after the
     /// newest one, meaning "back to an empty line".
-    pub fn next(&mut self) -> Option<&str> {
+    pub fn newer(&mut self) -> Option<&str> {
         let index = self.cursor? + 1;
         if index >= self.entries.len() {
             self.cursor = None;
@@ -93,21 +97,21 @@ impl Default for History {
 #[test_case]
 fn browse_back_and_forth() {
     let mut history = History::new();
-    assert_eq!(history.previous(), None);
+    assert_eq!(history.older(), None);
     history.push("help");
     history.push("meminfo");
     history.push("info");
 
-    assert_eq!(history.previous(), Some("info"));
-    assert_eq!(history.previous(), Some("meminfo"));
-    assert_eq!(history.previous(), Some("help"));
+    assert_eq!(history.older(), Some("info"));
+    assert_eq!(history.older(), Some("meminfo"));
+    assert_eq!(history.older(), Some("help"));
     // Stays on the oldest entry.
-    assert_eq!(history.previous(), Some("help"));
-    assert_eq!(history.next(), Some("meminfo"));
-    assert_eq!(history.next(), Some("info"));
+    assert_eq!(history.older(), Some("help"));
+    assert_eq!(history.newer(), Some("meminfo"));
+    assert_eq!(history.newer(), Some("info"));
     // Past the newest entry: empty line.
-    assert_eq!(history.next(), None);
-    assert_eq!(history.next(), None);
+    assert_eq!(history.newer(), None);
+    assert_eq!(history.newer(), None);
 }
 
 #[test_case]
@@ -135,7 +139,7 @@ fn keeps_only_the_newest_entries() {
     }
     assert_eq!(history.len(), HISTORY_CAPACITY);
     assert_eq!(history.get(0), Some("echo 4"));
-    assert_eq!(history.previous(), Some("echo 19"));
+    assert_eq!(history.older(), Some("echo 19"));
 }
 
 #[test_case]
@@ -143,8 +147,8 @@ fn push_leaves_browsing_mode() {
     let mut history = History::new();
     history.push("help");
     history.push("info");
-    assert_eq!(history.previous(), Some("info"));
-    assert_eq!(history.previous(), Some("help"));
+    assert_eq!(history.older(), Some("info"));
+    assert_eq!(history.older(), Some("help"));
     history.push("meminfo");
-    assert_eq!(history.previous(), Some("meminfo"));
+    assert_eq!(history.older(), Some("meminfo"));
 }

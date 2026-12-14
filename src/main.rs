@@ -1,16 +1,18 @@
 //! Host-side launcher for PsyDian.
 //!
-//! * `cargo run`                 boots the kernel image in a QEMU window, with the
-//!                               serial port attached to this terminal.
-//! * `cargo run -- --headless`   the same without a window (serial console only).
-//! * `cargo run -- --debug`      also logs CPU exceptions/resets to `qemu.log`.
-//! * `cargo run -- --serial-tcp PORT`  serial port on 127.0.0.1:PORT instead
-//!                               of this terminal; QEMU waits until a client
-//!                               (the AI Bridge) connects.
-//! * `cargo ktest`               cargo calls this binary once per kernel test
-//!                               executable (see `.cargo/config.toml`). The ELF
-//!                               is wrapped in a bootable image, run headless,
-//!                               and QEMU's exit code is turned into pass/fail.
+//! ```text
+//! `cargo run`                 boots the kernel image in a QEMU window, with the
+//!                             serial port attached to this terminal.
+//! `cargo run -- --headless`   the same without a window (serial console only).
+//! `cargo run -- --debug`      also logs CPU exceptions/resets to `qemu.log`.
+//! `cargo run -- --serial-tcp PORT`  serial port on 127.0.0.1:PORT instead
+//!                             of this terminal; QEMU waits until a client
+//!                             (the AI Bridge) connects.
+//! `cargo ktest`               cargo calls this binary once per kernel test
+//!                             executable (see `.cargo/config.toml`). The ELF
+//!                             is wrapped in a bootable image, run headless,
+//!                             and QEMU's exit code is turned into pass/fail.
+//! ```
 
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode, Stdio};
@@ -45,7 +47,9 @@ fn main() -> ExitCode {
                 }
             },
             "-h" | "--help" => {
-                println!("usage: cargo run [-- [--headless] [--debug] [--serial-tcp PORT] [KERNEL_ELF]]");
+                println!(
+                    "usage: cargo run [-- [--headless] [--debug] [--serial-tcp PORT] [KERNEL_ELF]]"
+                );
                 return ExitCode::SUCCESS;
             }
             other if elf.is_none() && Path::new(other).is_file() => {
@@ -89,7 +93,10 @@ fn create_image(elf: &Path) -> Result<PathBuf, ExitCode> {
         .set_boot_config(&boot_config)
         .create_disk_image(&image)
         .map_err(|err| {
-            eprintln!("failed to create a boot image for {}: {err:?}", elf.display());
+            eprintln!(
+                "failed to create a boot image for {}: {err:?}",
+                elf.display()
+            );
             ExitCode::FAILURE
         })?;
     Ok(image)
@@ -120,8 +127,12 @@ fn run_interactive(image: &Path, headless: bool, debug: bool, serial_tcp: Option
     if debug {
         // -no-reboot: a triple fault makes QEMU stop instead of silently
         // restarting forever.
-        cmd.args(["-no-reboot", "-no-shutdown"])
-            .args(["-d", "int,cpu_reset,guest_errors", "-D", "qemu.log"]);
+        cmd.args(["-no-reboot", "-no-shutdown"]).args([
+            "-d",
+            "int,cpu_reset,guest_errors",
+            "-D",
+            "qemu.log",
+        ]);
         eprintln!("debug mode: CPU events are logged to qemu.log");
     }
 
@@ -146,7 +157,8 @@ fn run_test(elf: &Path) -> ExitCode {
     };
 
     let mut cmd = qemu(&image, "stdio");
-    cmd.args(["-display", "none", "-no-reboot"]).stdin(Stdio::null());
+    cmd.args(["-display", "none", "-no-reboot"])
+        .stdin(Stdio::null());
 
     let mut child = match cmd.spawn() {
         Ok(child) => child,
