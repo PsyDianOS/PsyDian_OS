@@ -20,7 +20,7 @@ jobs:
       # newer nightlies. To update: change the date, fix what clippy reports.
       RUSTUP_TOOLCHAIN: nightly-2026-09-09
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install the toolchain
         run: >-
@@ -50,7 +50,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Lint the shell scripts
         run: shellcheck scripts/install.sh scripts/psydian scripts/run-qemu.sh

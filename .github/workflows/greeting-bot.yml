@@ -47,7 +47,7 @@ jobs:
       cancel-in-progress: false
     steps:
       # The bot's own code, never the pull request's.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: PsyDianOS/PsyDian_OS
           ref: main
@@ -55,7 +55,7 @@ jobs:
           path: greeting-bot
           persist-credentials: false
 
-      - uses: actions/github-script@v7
+      - uses: actions/github-script@v9
         env:
           PR_TIPS: ${{ inputs.pr-tips }}
         with:
