@@ -1,0 +1,47 @@
+name: Feature request
+description: Suggest an idea or improvement for PsyDian
+labels: [enhancement, needs-triage]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What is missing or hard to do today?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: What should PsyDian do? Describe how it would work from the user's side.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives
+      description: Other ways you considered, if any.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Part of PsyDian
+      options:
+        - Not sure
+        - Kernel (boot, interrupts, drivers)
+        - Memory (paging, heap)
+        - Scheduler
+        - Shell
+        - Diagnostics
+        - AI Bridge
+        - Installer or psydian command
+        - Documentation or website
+    validations:
+      required: true
+  - type: dropdown
+    id: work-on-it
+    attributes:
+      label: Would you like to work on it?
+      options:
+        - "No"
+        - "Yes"
+        - With some help

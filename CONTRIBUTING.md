@@ -66,6 +66,18 @@ Before you open a pull request, run the tests for every part you changed. CI run
 
 A maintainer reviews every pull request. Expect questions and requests for changes; that is a normal part of the process. Once CI passes and the review is approved, a maintainer merges it.
 
+### Labels
+
+New issues start with `needs-triage`. A maintainer then removes it and adds an area and a priority.
+
+| Group | Labels |
+|---|---|
+| Type | `bug`, `enhancement`, `documentation`, `soundness` (a problem in `unsafe` code), `security`, `dependencies`, `question` |
+| Area | `area/kernel`, `area/memory`, `area/interrupts`, `area/scheduler`, `area/shell`, `area/ai-bridge`, `area/tooling`, `area/ci` |
+| Priority | `P0` fix now, `P1` needed for the next release, `P2` planned, `P3` nice to have |
+| Status | `needs-triage`, `blocked`, `waiting-on-author`, `do-not-merge/hold` |
+| For newcomers | `good first issue`, `help wanted` |
+
 ### Comment commands
 
 Members can steer issues and pull requests by writing a command on its own line in a comment (several commands can go in one comment). The bot answers with 👍 when a command worked, or with 😕 and a short reply explaining why not.

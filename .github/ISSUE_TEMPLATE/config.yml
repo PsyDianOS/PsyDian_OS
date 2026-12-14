@@ -3,3 +3,6 @@ contact_links:
   - name: Report a security problem
     url: https://github.com/PsyDianOS/PsyDian_OS/security/advisories/new
     about: Please report security problems privately, not as a public issue.
+  - name: Ask a question or share an idea
+    url: https://github.com/orgs/PsyDianOS/discussions
+    about: Not sure it is a bug? Start a discussion.
