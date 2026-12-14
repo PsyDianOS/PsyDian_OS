@@ -2,11 +2,10 @@
 # workspace and the AI Bridge. https://embarkstudios.github.io/cargo-deny/
 
 [advisories]
-ignore = [
-    # Comes in through the bootloader's disk image builder, which runs on the
-    # host at build time. It is unmaintained, not vulnerable.
-    { id = "RUSTSEC-2025-0141", reason = "bincode: build-time dependency of bootloader" },
-]
+# Vulnerabilities in any dependency fail the check. Unmaintained crates only do
+# so when PsyDian uses them directly (the default).
+yanked = "deny"
+ignore = []
 
 [licenses]
 # Licenses that are compatible with MIT OR Apache-2.0. Ask before adding one.
