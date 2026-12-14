@@ -11,6 +11,7 @@ Add a line under **Unreleased** in the pull request that makes a change users or
 - `meminfo` shows how full the kernel heap is, as a percentage ([#54])
 - Discord community link on the website ([#49])
 - Capybara logo on the website and in the README
+- Roadmap and the current team on the website, instead of the eight-week plan
 
 ### Changed
 

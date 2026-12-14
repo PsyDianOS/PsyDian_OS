@@ -204,6 +204,7 @@ The full design and reference documentation lives in its own repository, [PsyDia
 
 - **Anurag Singh** — kernel, shell, core OS implementation
 - **Aditya Chauhan** — AI Bridge, AI integration, AI testing
+- **Sourya Singh** — shell improvements, greeting bot, repository checks
 
 ## Contributing
 
