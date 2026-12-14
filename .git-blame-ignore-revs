@@ -1,0 +1,5 @@
+# Commits that only reformat code. GitHub hides them in blame; for git, run:
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# style: format the kernel and launcher with rustfmt
+05e386a0e8796df3d02025a9e3eaea4a3b3586cf
