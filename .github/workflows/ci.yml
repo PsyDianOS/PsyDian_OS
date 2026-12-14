@@ -56,7 +56,7 @@ jobs:
         run: shellcheck scripts/install.sh scripts/psydian scripts/run-qemu.sh
 
       - name: PR command bot tests
-        run: node --test .github/scripts/commands.test.js
+        run: node --test .github/scripts/commands.test.js .github/scripts/reset-lgtm.test.js
 
       # The same one-command installer testers use: installs QEMU, Rust,
       # builds the kernel, installs `psydian` and runs the smoke test.
