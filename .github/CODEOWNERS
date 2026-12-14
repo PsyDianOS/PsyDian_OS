@@ -1,0 +1,6 @@
+# GitHub asks these people to review every pull request (never its author).
+# Add a line per folder, such as `/ai-bridge/ @name`, when an area gets its own
+# maintainer; the last matching line wins.
+# https://docs.github.com/articles/about-code-owners
+
+* @Itx-Psycho0 @obsidiannnn
