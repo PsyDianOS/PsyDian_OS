@@ -89,6 +89,7 @@ Notes:
 - `lgtm` and `approved` are signals for people. A real review with GitHub's **Approve** button is still what the merge rules require.
 - First-time contributors' CI runs need a maintainer to click **Approve and run** on the pull request (GitHub's built-in version of Prow's `/ok-to-test`).
 - The command logic lives in [.github/scripts/commands.js](.github/scripts/commands.js), with tests in `commands.test.js`.
+- A greeting bot welcomes people on their first issue and their first pull request, with links to this guide and Discord. It skips members and bots, and greets each pull request once. It is shared by the organization's repositories: the logic lives in [.github/scripts/greeting.js](.github/scripts/greeting.js) (tests in `greeting.test.js`), [greeting-bot.yml](.github/workflows/greeting-bot.yml) is the shared workflow, and [greeting.yml](.github/workflows/greeting.yml) shows how a repository turns it on.
 
 ## License
 
