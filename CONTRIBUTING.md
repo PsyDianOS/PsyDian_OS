@@ -97,7 +97,7 @@ Members can steer issues and pull requests by writing a command on its own line 
 
 Notes:
 
-- Pushing new commits removes `lgtm`, so it always refers to the latest code.
+- Pushing new commits (or reopening the pull request) removes `lgtm`, so it always refers to the latest code.
 - `lgtm` and `approved` are signals for people. A real review with GitHub's **Approve** button is still what the merge rules require.
 - First-time contributors' CI runs need a maintainer to click **Approve and run** on the pull request (GitHub's built-in version of Prow's `/ok-to-test`).
 - The command logic lives in [.github/scripts/commands.js](.github/scripts/commands.js), with tests in `commands.test.js`.
