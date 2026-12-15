@@ -28,6 +28,7 @@ pub mod protocol;
 pub mod ring;
 pub mod serial;
 pub mod shell;
+pub mod task;
 pub mod time;
 
 /// What the kernel asks of the bootloader. Every entry point (the kernel

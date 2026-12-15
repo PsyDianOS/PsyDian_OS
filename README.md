@@ -182,6 +182,7 @@ kernel/
     allocator/      kernel heap allocator
     input/          key queue, PS/2 keyboard and serial decoders
     shell/          line editor, parser, commands, history, completion
+    task/           tasks and their kernel stacks (nothing runs them yet)
     diagnostics/    structured diagnostic records
     protocol/       serial frames to and from the AI Bridge (JSON reader, reply validation)
     panic/          panic and fatal-exception capture

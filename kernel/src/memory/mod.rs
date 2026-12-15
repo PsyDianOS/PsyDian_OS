@@ -16,7 +16,10 @@ use core::fmt;
 use frame::BootInfoFrameAllocator;
 use spin::Mutex;
 use x86_64::instructions::interrupts::without_interrupts;
-use x86_64::structures::paging::{OffsetPageTable, Translate};
+use x86_64::structures::paging::mapper::MapToError;
+use x86_64::structures::paging::{
+    FrameAllocator, Mapper, OffsetPageTable, Page, PageTableFlags, Translate,
+};
 use x86_64::{PhysAddr, VirtAddr};
 
 /// Why memory initialisation failed.
@@ -30,6 +33,12 @@ pub enum MemoryError {
     OutOfFrames,
     /// A heap page could not be mapped (for example it was already mapped).
     HeapMappingFailed,
+    /// Pages were requested before `init` succeeded.
+    NotInitialized,
+    /// A page could not be mapped (for example it was already mapped).
+    MappingFailed,
+    /// Every slot for a task stack has been used.
+    OutOfStackSlots,
 }
 
 impl fmt::Display for MemoryError {
@@ -39,6 +48,9 @@ impl fmt::Display for MemoryError {
             MemoryError::AlreadyInitialized => "memory subsystem is already initialized",
             MemoryError::OutOfFrames => "no free physical frame available",
             MemoryError::HeapMappingFailed => "failed to map a heap page",
+            MemoryError::NotInitialized => "memory subsystem is not initialized",
+            MemoryError::MappingFailed => "failed to map a page",
+            MemoryError::OutOfStackSlots => "no free slot for a task stack",
         })
     }
 }
@@ -54,7 +66,7 @@ pub struct MemoryStats {
     pub usable_bytes: u64,
     /// 4 KiB frames available to the frame allocator.
     pub total_frames: usize,
-    /// Frames handed out so far (heap + page tables).
+    /// Frames handed out so far (heap, task stacks and page tables).
     pub allocated_frames: usize,
     /// Virtual address at which all physical memory is mapped.
     pub physical_memory_offset: u64,
@@ -133,6 +145,43 @@ pub fn translate(address: VirtAddr) -> Option<PhysAddr> {
     without_interrupts(|| MANAGER.lock().as_ref()?.mapper.translate_addr(address))
 }
 
+/// Maps `count` consecutive pages, starting with the one at `start`, to unused
+/// physical frames.
+///
+/// Pages that are already mapped are never touched: the call stops there with
+/// [`MemoryError::MappingFailed`]. On any error, the pages mapped so far stay
+/// mapped, because the frame allocator cannot take frames back.
+pub(crate) fn map_new_pages(
+    start: VirtAddr,
+    count: usize,
+    flags: PageTableFlags,
+) -> Result<(), MemoryError> {
+    without_interrupts(|| {
+        let mut guard = MANAGER.lock();
+        let MemoryManager {
+            mapper,
+            frame_allocator,
+            ..
+        } = guard.as_mut().ok_or(MemoryError::NotInitialized)?;
+
+        let first = Page::containing_address(start);
+        for page in Page::range(first, first + count as u64) {
+            let frame = frame_allocator
+                .allocate_frame()
+                .ok_or(MemoryError::OutOfFrames)?;
+            // Safety: the frame is unused and `map_to` refuses pages that are
+            // already mapped, so no existing memory changes or gets an alias.
+            unsafe { mapper.map_to(page, frame, flags, frame_allocator) }
+                .map_err(|error| match error {
+                    MapToError::FrameAllocationFailed => MemoryError::OutOfFrames,
+                    _ => MemoryError::MappingFailed,
+                })?
+                .flush();
+        }
+        Ok(())
+    })
+}
+
 /// Releases the manager lock unconditionally.
 ///
 /// # Safety
@@ -155,6 +204,18 @@ fn unmapped_address_does_not_translate() {
     // The page right after the heap was never mapped.
     let after_heap = (heap::HEAP_START + heap::HEAP_SIZE) as u64;
     assert!(translate(VirtAddr::new(after_heap)).is_none());
+}
+
+#[test_case]
+fn mapped_pages_are_never_mapped_again() {
+    let heap = VirtAddr::new(heap::HEAP_START as u64);
+    let before = translate(heap);
+    let flags = PageTableFlags::PRESENT | PageTableFlags::WRITABLE;
+    assert_eq!(
+        map_new_pages(heap, 1, flags),
+        Err(MemoryError::MappingFailed)
+    );
+    assert_eq!(translate(heap), before);
 }
 
 #[test_case]
