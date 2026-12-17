@@ -13,7 +13,8 @@ const LOWEST_FRAME_ADDRESS: u64 = 0x10_0000;
 /// Hands out unused 4 KiB frames, walking the usable regions in order.
 ///
 /// It is a bump allocator: frames are never returned. That is enough for the
-/// kernel today, which only maps memory (heap, page tables) and never unmaps.
+/// kernel today, which only maps memory (heap, task stacks, page tables) and
+/// never unmaps.
 pub struct BootInfoFrameAllocator {
     regions: &'static [MemoryRegion],
     /// Region the next frame is taken from.

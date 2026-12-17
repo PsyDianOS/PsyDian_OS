@@ -12,6 +12,7 @@ Add a line under **Unreleased** in the pull request that makes a change users or
 - Discord community link on the website ([#49])
 - Capybara logo on the website and in the README
 - Roadmap and the current team on the website, instead of the eight-week plan
+- Kernel: a task type, with a 16 KiB stack and an unmapped guard page for every task; nothing runs tasks yet ([#28])
 
 ### Changed
 
@@ -41,6 +42,7 @@ The first release: a bare-metal x86_64 kernel that turns its failures into struc
 
 [Unreleased]: https://github.com/PsyDianOS/PsyDian_OS/compare/v0.1.0...main
 [0.1.0]: https://github.com/PsyDianOS/PsyDian_OS/releases/tag/v0.1.0
+[#28]: https://github.com/PsyDianOS/PsyDian_OS/issues/28
 [#49]: https://github.com/PsyDianOS/PsyDian_OS/pull/49
 [#51]: https://github.com/PsyDianOS/PsyDian_OS/pull/51
 [#52]: https://github.com/PsyDianOS/PsyDian_OS/pull/52

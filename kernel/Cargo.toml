@@ -50,3 +50,7 @@ harness = false
 [[test]]
 name = "page_fault_diagnostic"
 harness = false
+
+[[test]]
+name = "task_stack_overflow"
+harness = false
