@@ -24,7 +24,7 @@ large_enum_variant = "allow"
 bootloader_api = "0.11.17"
 uart_16550 = "0.3.2"
 spin = "0.9.8"
-volatile = "0.2.6"
+volatile = "0.4.6"
 lazy_static = { version = "1.4.0", features = ["spin_no_std"] }
 x86_64 = "0.15.1"
 pic8259 = "0.11.0"
