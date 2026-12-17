@@ -137,10 +137,15 @@ fn stacks_do_not_share_memory() {
 
 #[test_case]
 fn a_stack_uses_only_the_frames_it_needs() {
-    // The first stack may also need new page tables; later ones do not.
-    let _first = Stack::new().unwrap();
+    // One page table covers 2 MiB. The first stack makes sure there is one
+    // where it ends; the second needs another only if it ends in a new block.
+    let table = |stack: &Stack| (stack.top() - 1).as_u64() / (2 * 1024 * 1024);
+
+    let first = Stack::new().unwrap();
     let before = memory::stats().unwrap().allocated_frames;
-    let _second = Stack::new().unwrap();
+    let second = Stack::new().unwrap();
     let after = memory::stats().unwrap().allocated_frames;
-    assert_eq!(after - before, STACK_SIZE / PAGE_SIZE);
+
+    let new_tables = usize::from(table(&second) != table(&first));
+    assert_eq!(after - before, STACK_SIZE / PAGE_SIZE + new_tables);
 }
