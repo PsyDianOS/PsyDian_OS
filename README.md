@@ -203,9 +203,9 @@ The full design and reference documentation lives in its own repository, [PsyDia
 
 ## Team
 
-- **Anurag Singh** — kernel, shell, core OS implementation
-- **Aditya Chauhan** — AI Bridge, AI integration, AI testing
-- **Sourya Singh** — shell improvements, greeting bot, repository checks
+- **Anurag Singh** (https://github.com/itx-Psycho0) — kernel, shell, core OS implementation  
+- **Aditya Chauhan** (https://github.com/obsidiannnn) — AI Bridge, AI integration, AI testing  
+- **Sourya Singh** (https://github.com/sourya2704) — shell improvements, greeting bot, repository checks  
 
 ## Contributing
 
