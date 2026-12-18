@@ -145,7 +145,7 @@ impl FrameBufferWriter {
     }
 
     fn write_rendered_char(&mut self, rendered: RasterizedChar) {
-        for (dy, row) in rendered.raster().iter().enumerate() {
+        for (dy, row) in rendered.rows().enumerate() {
             for (dx, &intensity) in row.iter().enumerate() {
                 self.write_pixel(self.x + dx, self.y + dy, intensity);
             }
