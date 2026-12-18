@@ -166,6 +166,10 @@ pub(crate) fn map_new_pages(
 
         let first = Page::containing_address(start);
         for page in Page::range(first, first + count as u64) {
+            // Checked before taking a frame, which could not be given back.
+            if mapper.translate_addr(page.start_address()).is_some() {
+                return Err(MemoryError::MappingFailed);
+            }
             let frame = frame_allocator
                 .allocate_frame()
                 .ok_or(MemoryError::OutOfFrames)?;
@@ -210,12 +214,15 @@ fn unmapped_address_does_not_translate() {
 fn mapped_pages_are_never_mapped_again() {
     let heap = VirtAddr::new(heap::HEAP_START as u64);
     let before = translate(heap);
+    let frames = stats().unwrap().allocated_frames;
     let flags = PageTableFlags::PRESENT | PageTableFlags::WRITABLE;
     assert_eq!(
         map_new_pages(heap, 1, flags),
         Err(MemoryError::MappingFailed)
     );
     assert_eq!(translate(heap), before);
+    // The refused call must not cost a frame either.
+    assert_eq!(stats().unwrap().allocated_frames, frames);
 }
 
 #[test_case]

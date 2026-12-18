@@ -8,24 +8,25 @@ pub mod stack;
 
 use crate::memory::MemoryError;
 use core::fmt;
-use core::sync::atomic::{AtomicU32, Ordering};
+use core::sync::atomic::{AtomicU64, Ordering};
 use stack::Stack;
 use x86_64::VirtAddr;
 
-/// Identifies a task for as long as the kernel runs; ids are not reused.
+/// Identifies a task for as long as the kernel runs. Ids are not reused: 64
+/// bits are enough to never run out.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-pub struct TaskId(u32);
+pub struct TaskId(u64);
 
 impl TaskId {
     /// The flow of control that booted the kernel.
     pub const BOOT: TaskId = TaskId(0);
 
     fn next() -> Self {
-        static NEXT: AtomicU32 = AtomicU32::new(TaskId::BOOT.0 + 1);
+        static NEXT: AtomicU64 = AtomicU64::new(TaskId::BOOT.0 + 1);
         Self(NEXT.fetch_add(1, Ordering::Relaxed))
     }
 
-    pub const fn as_u32(self) -> u32 {
+    pub const fn as_u64(self) -> u64 {
         self.0
     }
 }
@@ -163,7 +164,7 @@ fn task_ids_are_unique_and_zero_is_the_boot_task() {
     assert!(second.id() > first.id());
 
     let boot = Task::boot();
-    assert_eq!(boot.id().as_u32(), 0);
+    assert_eq!(boot.id().as_u64(), 0);
     assert_eq!(boot.state(), TaskState::Running);
     assert!(boot.stack().is_none());
     assert!(boot.entry().is_none());
