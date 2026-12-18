@@ -22,7 +22,7 @@ large_enum_variant = "allow"
 
 [dependencies]
 bootloader_api = "0.11.17"
-uart_16550 = "0.3.2"
+uart_16550 = "0.10.0"
 spin = "0.9.8"
 volatile = "0.2.6"
 lazy_static = { version = "1.4.0", features = ["spin_no_std"] }
