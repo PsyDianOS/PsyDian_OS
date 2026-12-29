@@ -1,7 +1,7 @@
 //! PS/2 keyboard: scancode decoding.
 
 use super::Key;
-use pc_keyboard::{DecodedKey, HandleControl, KeyCode, Keyboard, ScancodeSet1, layouts};
+use pc_keyboard::{DecodedKey, HandleControl, KeyCode, PS2Keyboard, ScancodeSet1, layouts};
 use spin::Mutex;
 use x86_64::instructions::interrupts::without_interrupts;
 use x86_64::instructions::port::Port;
@@ -12,11 +12,12 @@ const DATA_PORT: u16 = 0x60;
 /// Decoder state (pressed modifiers, partially received multi-byte scancodes).
 /// `MapLettersToUnicode` turns Ctrl+C / Ctrl+L into the control characters
 /// U+0003 / U+000C, which `Key::from_char` understands.
-static KEYBOARD: Mutex<Keyboard<layouts::Us104Key, ScancodeSet1>> = Mutex::new(Keyboard::new(
-    ScancodeSet1::new(),
-    layouts::Us104Key,
-    HandleControl::MapLettersToUnicode,
-));
+static KEYBOARD: Mutex<PS2Keyboard<layouts::Us104Key, ScancodeSet1>> =
+    Mutex::new(PS2Keyboard::new(
+        ScancodeSet1::new(),
+        layouts::Us104Key,
+        HandleControl::MapLettersToUnicode,
+    ));
 
 /// Reads the scancode that caused the keyboard interrupt.
 ///
