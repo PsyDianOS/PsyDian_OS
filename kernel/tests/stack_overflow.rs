@@ -50,7 +50,9 @@ fn main(_boot_info: &'static mut BootInfo) -> ! {
 #[allow(unconditional_recursion)]
 fn stack_overflow() {
     stack_overflow(); // for each recursion, the return address is pushed
-    volatile::Volatile::new(0).read(); // prevent tail recursion optimizations
+    // Opaque to the optimizer, so the call above is not in tail position and
+    // cannot become a loop.
+    core::hint::black_box(());
 }
 
 #[panic_handler]
